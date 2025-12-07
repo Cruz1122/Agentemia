@@ -1,0 +1,28 @@
+{
+  "name": "dev-study-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbo",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "next": "16.0.7",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "autoprefixer": "10.4.20",
+    "eslint": "9.14.0",
+    "eslint-config-next": "16.0.7",
+    "postcss": "8.5.6",
+    "tailwindcss": "3.4.13",
+    "typescript": "5.7.2"
+  },
+  "packageManager": "pnpm@9"
+}

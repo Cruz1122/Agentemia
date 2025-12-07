@@ -1,0 +1,55 @@
+version: "3.9"
+
+services:
+  frontend:
+    build:
+      context: ../
+      dockerfile: infra/docker/frontend.Dockerfile
+    container_name: dev-study-frontend
+    working_dir: /app/frontend
+    command: ["pnpm", "dev"]
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ../frontend:/app/frontend
+      - /app/frontend/node_modules
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ../
+      dockerfile: infra/docker/backend.Dockerfile
+    container_name: dev-study-backend
+    working_dir: /app/backend
+    command: ["uvicorn", "uvicorn_app:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./env/backend.env
+    volumes:
+      - ../backend:/app/backend
+
+  mongo:
+    image: mongo:8.0
+    container_name: dev-study-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    env_file:
+      - ./env/mongo.env
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:latest
+    container_name: dev-study-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+volumes:
+  mongo_data:
+
