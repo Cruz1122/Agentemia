@@ -7,15 +7,15 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-## [0.1.0] - 2024-01-XX
+### Added - 2025-12-08
+- Convenciones del proyecto documentadas en `docs/conventions.md`.
+- Carpeta base de labels en `frontend/src/labels` con uso en `frontend/app/page.tsx`.
 
-### Added
+### Added - 2025-12-07
 - Estructura inicial del monorepo
 - Configuración de Docker Compose para desarrollo
 - Backend FastAPI con estructura modular
 - Frontend Next.js 16 con Tailwind CSS
 - Sistema de versionado semántico
 
-[Unreleased]: https://github.com/your-org/agentemia/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/your-org/agentemia/releases/tag/v0.1.0
 

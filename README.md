@@ -158,6 +158,10 @@ frontend/
 └── package.json
 ```
 
+## Convenciones del Proyecto
+
+Consulta `docs/conventions.md` para pautas sobre patrones de diseño, uso de labels (sin literales en UI), prefijo `AG` para nuevos componentes, estructura de carpetas, docstrings con autor/versión y actualización obligatoria del changelog.
+
 ## Tecnologías
 
 ### Backend
