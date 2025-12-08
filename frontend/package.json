@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbo",
+    "dev:docker": "next dev",
+    "dev:watch": "next dev --turbo --experimental-https",
     "build": "next build",
     "start": "next start",
     "lint": "eslint ."
@@ -24,5 +26,5 @@
     "tailwindcss": "3.4.13",
     "typescript": "5.7.2"
   },
-  "packageManager": "pnpm@9"
+  "packageManager": "pnpm@9.0.0"
 }

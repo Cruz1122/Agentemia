@@ -1,0 +1,13 @@
+{
+  "name": "agentemia",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.0.0",
+  "scripts": {
+    "docker:up": "docker compose -f infra/docker-compose.dev.yml up -d mongo redis",
+    "docker:down": "docker compose -f infra/docker-compose.dev.yml down",
+    "docker:restart": "docker compose -f infra/docker-compose.dev.yml restart mongo redis",
+    "docker:rebuild": "docker compose -f infra/docker-compose.dev.yml build --no-cache mongo redis && docker compose -f infra/docker-compose.dev.yml up -d mongo redis"
+  }
+}
+

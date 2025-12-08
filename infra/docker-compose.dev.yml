@@ -1,40 +1,47 @@
 version: "3.9"
 
 services:
-  frontend:
-    build:
-      context: ../
-      dockerfile: infra/docker/frontend.Dockerfile
-    container_name: dev-study-frontend
-    working_dir: /app/frontend
-    command: ["pnpm", "dev"]
-    ports:
-      - "3000:3000"
-    environment:
-      - NODE_ENV=development
-    volumes:
-      - ../frontend:/app/frontend
-      - /app/frontend/node_modules
-    depends_on:
-      - backend
+  # frontend:
+  #   build:
+  #     context: ../
+  #     dockerfile: infra/docker/frontend.Dockerfile
+  #   container_name: agentemia-frontend
+  #   depends_on:
+  #     - backend
+  #   working_dir: /app
+  #   command: >
+  #     sh -c "cd /app &&
+  #            pnpm install -w &&
+  #            cd /app/frontend &&
+  #            pnpm dev:docker --port 3000 --hostname 0.0.0.0"
+  #   ports:
+  #     - "3000:3000"
+  #   environment:
+  #     - NODE_ENV=development
+  #     - NEXT_TELEMETRY_DISABLED=1
+  #     - WATCHPACK_POLLING=true
+  #   volumes:
+  #     - ../frontend:/app/frontend
+  #     - frontend_node_modules:/app/frontend/node_modules
+  #     - root_node_modules:/app/node_modules
 
-  backend:
-    build:
-      context: ../
-      dockerfile: infra/docker/backend.Dockerfile
-    container_name: dev-study-backend
-    working_dir: /app/backend
-    command: ["uvicorn", "uvicorn_app:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
-    ports:
-      - "8000:8000"
-    env_file:
-      - ./env/backend.env
-    volumes:
-      - ../backend:/app/backend
+  # backend:
+  #   build:
+  #     context: ../
+  #     dockerfile: infra/docker/backend.Dockerfile
+  #   container_name: agentemia-backend
+  #   working_dir: /app/backend
+  #   command: ["uvicorn", "uvicorn_app:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/backend"]
+  #   ports:
+  #     - "8000:8000"
+  #   env_file:
+  #     - ./env/backend.env
+  #   volumes:
+  #     - ../backend:/app/backend
 
   mongo:
     image: mongo:8.0
-    container_name: dev-study-mongo
+    container_name: agentemia-mongo
     restart: unless-stopped
     ports:
       - "27017:27017"
@@ -45,7 +52,7 @@ services:
 
   redis:
     image: redis:latest
-    container_name: dev-study-redis
+    container_name: agentemia-redis
     restart: unless-stopped
     ports:
       - "6379:6379"
