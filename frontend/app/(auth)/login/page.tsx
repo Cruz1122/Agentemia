@@ -2,77 +2,153 @@
 
 /**
  * Página de login.
- * Author: Camilo Cruz
+ * Author: @Cruz1122
  * Version: 0.1.0
  */
-import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { login } from "@/lib/api/auth";
+import Link from "next/link";
+import { GraduationCap, Loader2, Mail } from "lucide-react";
+import { login, ApiError } from "@/lib/api/auth";
 import { authLabels } from "@/labels";
+import { loginSchema } from "@/lib/validations/auth";
+import { useFormValidation } from "@/hooks/useFormValidation";
+import { AGBrandingPanel } from "@/components/auth/AGBrandingPanel";
+import { AGAuthCard } from "@/components/auth/AGAuthCard";
+import { AGFormField } from "@/components/auth/AGFormField";
+import { AGPasswordField } from "@/components/auth/AGPasswordField";
+import { AGCheckbox } from "@/components/auth/AGCheckbox";
+import { useState } from "react";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
+  // Hook de validación del formulario
+  const form = useFormValidation({
+    schema: loginSchema,
+    initialValues: {
+      email: "",
+      password: "",
+    },
+    onSubmit: async (values) => {
+      setFormError(null);
+      try {
+        setIsLoading(true);
+        await login({
+          email: values.email,
+          password: values.password,
+        });
+        router.push("/");
+      } catch (err) {
+        // Manejar errores del servidor
+        if (err instanceof ApiError) {
+          if (err.fieldErrors && Object.keys(err.fieldErrors).length > 0) {
+            // Mapear errores del servidor a los campos correspondientes
+            form.setServerErrors(err.fieldErrors);
+          }
+          if (err.generalError) {
+            setFormError(err.generalError);
+          }
+        } else {
+          const errorMessage = err instanceof Error ? err.message : authLabels.invalidCredentials;
+          setFormError(errorMessage);
+        }
+        throw err; // Re-lanzar para que el hook maneje el estado de isSubmitting
+      } finally {
+        setIsLoading(false);
+      }
+    },
+  });
 
-    // Validación básica
-    if (!email || !email.includes("@")) {
-      setError("Email inválido");
-      return;
-    }
+  // Obtener valores con tipos seguros
+  const email = (form.values.email as string) || "";
+  const password = (form.values.password as string) || "";
 
-    if (!password || password.length === 0) {
-      setError("La contraseña no puede estar vacía");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      await login({ email, password });
-      router.push("/");
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : authLabels.invalidCredentials;
-      setError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const labels = authLabels;
+  const submitting = isLoading || form.isSubmitting;
 
   return (
-    <div>
-      <h1>{authLabels.loginTitle}</h1>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="email">{authLabels.emailLabel}</label>
-          <input
-            type="email"
-            id="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+    <div className="flex h-screen w-full flex-row overflow-hidden">
+      {/* Left Column: Branding Panel - Oculto en móviles */}
+      <AGBrandingPanel />
+
+      {/* Right Column: Login Form */}
+      <div className="flex w-full lg:w-[45%] flex-col items-center justify-center p-8 md:p-14 bg-background-light dark:bg-background-dark relative overflow-y-auto">
+        {/* Mobile Logo */}
+        <div className="lg:hidden absolute top-6 left-6 flex items-center gap-3 text-white">
+          <div className="size-6 text-primary">
+            <GraduationCap className="w-full h-full" />
+          </div>
+          <h2 className="text-white text-lg font-bold">{labels.appName}</h2>
         </div>
-        <div>
-          <label htmlFor="password">{authLabels.passwordLabel}</label>
-          <input
-            type="password"
-            id="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+
+        {/* Login Card */}
+        <div className="w-full max-w-[560px]">
+          <AGAuthCard
+            title={labels.loginTitle}
+            subtitle={labels.loginSubtitle}
+            error={formError}
+            footerText={labels.noAccount}
+            footerLinkText={labels.createAccount}
+            footerLinkHref="/register"
+            buttons={
+              <button
+                type="submit"
+                form="login-form"
+                  disabled={submitting}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3 px-4 text-white text-sm font-medium transition-all hover:bg-primary/90 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background-dark active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                  {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                  {submitting ? labels.loading : labels.loginButton}
+              </button>
+            }
+          >
+            <form id="login-form" className="flex flex-col gap-5" onSubmit={form.handleSubmit} noValidate>
+              {/* Email Field */}
+              <AGFormField
+                label={labels.emailLabel}
+                icon={Mail}
+                type="email"
+                name="email"
+                placeholder={labels.emailPlaceholder}
+                value={email}
+                onChange={form.handleChange("email")}
+                onBlur={form.handleBlur("email")}
+                error={form.touched.has("email") ? form.errors.email : undefined}
+              />
+
+              {/* Password Field */}
+              <AGPasswordField
+                label={labels.passwordLabel}
+                name="password"
+                placeholder={labels.passwordPlaceholder}
+                value={password}
+                onChange={form.handleChange("password")}
+                onBlur={form.handleBlur("password")}
+                error={form.touched.has("password") ? form.errors.password : undefined}
+              />
+
+              {/* Remember Me & Forgot Password */}
+              <div className="flex items-center justify-between mt-1">
+                <AGCheckbox
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  label={labels.rememberMe}
+                  className="bg-transparent"
+                />
+                <Link
+                  href="#"
+                  className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+                >
+                  {labels.forgotPassword}
+                </Link>
+              </div>
+            </form>
+          </AGAuthCard>
         </div>
-        {error && <div>{error}</div>}
-        <button type="submit" disabled={loading}>
-          {loading ? authLabels.loading : authLabels.loginButton}
-        </button>
-      </form>
+      </div>
     </div>
   );
 }

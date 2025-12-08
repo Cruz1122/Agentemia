@@ -9,6 +9,7 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added - 2025-12-08
 - Sistema completo de autenticación con JWT en cookies HttpOnly
+- Nuevas dependencias: lucide-react y zod para mejorar componentes UI y validación
 - Backend:
   - Configuración con pydantic-settings para variables de entorno
   - Conexión MongoDB con inicialización de índices
@@ -28,6 +29,15 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   - Layout protegido para rutas de aplicación con protección SSR
   - Contexto de usuario (UserContext) para acceso global al usuario autenticado
   - Helper de autenticación en servidor (`frontend/src/lib/api/auth-server.ts`)
+
+### Changed - 2025-12-08
+- CORS configurado en el backend FastAPI para permitir solicitudes desde orígenes permitidos
+- Páginas de login y registro ahora con formulario de varios pasos, mejor manejo de errores e interfaz más amigable
+- Configuración de Tailwind CSS actualizada para mejorar el theming y el diseño responsivo
+- Actualizando lib de .gitignore, de manera que no se incluya la carpeta lib de la raíz en el repositorio, pero sí la del frontend
+
+### Removed - 2025-12-08
+- Eliminado el documento obsoleto del plan de implementación de autenticación
 
 ### Added - 2025-12-08
 - Convenciones del proyecto documentadas en `docs/conventions.md`.

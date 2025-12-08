@@ -86,6 +86,7 @@ def set_auth_cookie(response: Response, token: str) -> None:
     response.set_cookie(
         key=settings.AUTH_COOKIE_NAME,
         value=token,
+        path="/",
         httponly=True,
         secure=settings.AUTH_COOKIE_SECURE,
         samesite=settings.AUTH_COOKIE_SAMESITE,
@@ -102,8 +103,10 @@ def clear_auth_cookie(response: Response) -> None:
     response.set_cookie(
         key=settings.AUTH_COOKIE_NAME,
         value="",
+        path="/",
         httponly=True,
         secure=settings.AUTH_COOKIE_SECURE,
         samesite=settings.AUTH_COOKIE_SAMESITE,
         max_age=0,
+        expires=0,
     )

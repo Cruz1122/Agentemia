@@ -1,8 +1,21 @@
 import type { Metadata } from "next";
+import { DM_Sans, JetBrains_Mono } from "next/font/google";
 import "../src/styles/globals.css";
 
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-sans",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-mono",
+});
+
 export const metadata: Metadata = {
-  title: "Dev Study App",
+  title: "Agentemia",
   description: "Aplicación de estudio con IA",
 };
 
@@ -12,8 +25,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
-      <body>{children}</body>
+    <html lang="es" className={`dark ${dmSans.variable} ${jetbrainsMono.variable}`}>
+      <body className="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-sans antialiased">
+        {children}
+      </body>
     </html>
   );
 }

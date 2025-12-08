@@ -4,11 +4,83 @@
 
 /* Tokens y estilos base */
 @layer base {
+  html,
+  body {
+    @apply font-sans antialiased;
+    height: 100%;
+    overflow-x: hidden;
+  }
   html {
     @apply bg-slate-950 text-slate-50;
   }
   body {
-    @apply min-h-screen font-sans antialiased;
+    @apply min-h-screen;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+  #__next {
+    height: 100%;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+
+  /* Elimina fondo amarillo/azul de autocompletar */
+  input:-webkit-autofill,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    transition: background-color 9999s ease-in-out 0s, color 9999s ease-in-out 0s;
+    -webkit-text-fill-color: rgb(15 23 42); /* slate-900 */
+    box-shadow: 0 0 0px 1000px rgb(248 250 252) inset; /* slate-50 */
+  }
+  .dark input:-webkit-autofill,
+  .dark textarea:-webkit-autofill,
+  .dark select:-webkit-autofill {
+    -webkit-text-fill-color: rgb(255 255 255);
+    box-shadow: 0 0 0px 1000px rgb(32 28 39) inset; /* surface-dark */
+  }
+}
+
+/* Scrollbar personalizado - Light Mode */
+@layer base {
+  /* Webkit (Chrome, Safari, Edge) */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-slate-100;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-slate-300 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-slate-400;
+  }
+
+  /* Dark Mode */
+  .dark ::-webkit-scrollbar-track {
+    @apply bg-surface-dark;
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    @apply bg-border-dark;
+  }
+
+  .dark ::-webkit-scrollbar-thumb:hover {
+    @apply bg-text-secondary;
+  }
+
+  /* Firefox */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(203 213 225) rgb(241 245 249);
+  }
+
+  .dark * {
+    scrollbar-color: rgb(68 59 84) rgb(32 28 39);
   }
 }
 
@@ -16,8 +88,8 @@
 @layer components {
   .btn-primary {
     @apply inline-flex items-center justify-center rounded-xl px-4 py-2
-           text-sm font-medium bg-primary-600 text-white
-           hover:bg-primary-500
+           text-sm font-medium bg-primary text-white
+           hover:bg-primary-hover
            disabled:opacity-60 disabled:cursor-not-allowed;
   }
 
