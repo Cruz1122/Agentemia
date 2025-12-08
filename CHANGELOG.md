@@ -8,6 +8,28 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Added - 2025-12-08
+- Sistema completo de autenticación con JWT en cookies HttpOnly
+- Backend:
+  - Configuración con pydantic-settings para variables de entorno
+  - Conexión MongoDB con inicialización de índices
+  - Módulo de seguridad con Argon2id para hash de contraseñas y JWT con python-jose
+  - Modelos de dominio: User y CourseMembership
+  - Repositorios: user_repository y course_membership_repository
+  - Servicio de autenticación con register y authenticate
+  - Router de auth con endpoints: /auth/register, /auth/login, /auth/logout, /auth/me
+  - Dependencias de seguridad: get_current_user, require_global_role
+  - Dependencias de cursos: get_course_membership, require_course_role
+  - Tests de integración para flujos de autenticación
+- Frontend:
+  - Labels de autenticación en `frontend/src/labels/auth.ts`
+  - Cliente de API para autenticación (`frontend/src/lib/api/auth.ts`)
+  - Helper de manejo de errores de API (`frontend/src/lib/api/errors.ts`)
+  - Páginas de login y registro con formularios HTML básicos
+  - Layout protegido para rutas de aplicación con protección SSR
+  - Contexto de usuario (UserContext) para acceso global al usuario autenticado
+  - Helper de autenticación en servidor (`frontend/src/lib/api/auth-server.ts`)
+
+### Added - 2025-12-08
 - Convenciones del proyecto documentadas en `docs/conventions.md`.
 - Carpeta base de labels en `frontend/src/labels` con uso en `frontend/app/page.tsx`.
 

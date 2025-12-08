@@ -4,10 +4,16 @@
   "private": true,
   "packageManager": "pnpm@9.0.0",
   "scripts": {
-    "docker:up": "docker compose -f infra/docker-compose.dev.yml up -d mongo redis",
+    "dev:front": "cd frontend && pnpm dev",
+    "dev:back": "cd backend && uvicorn uvicorn_app:app --reload",
+    "dev:all": "concurrently \"pnpm dev:back\" \"pnpm dev:front\"",
+    "docker:up": "docker compose -f infra/docker-compose.dev.yml up -d backend mongo redis",
     "docker:down": "docker compose -f infra/docker-compose.dev.yml down",
-    "docker:restart": "docker compose -f infra/docker-compose.dev.yml restart mongo redis",
-    "docker:rebuild": "docker compose -f infra/docker-compose.dev.yml build --no-cache mongo redis && docker compose -f infra/docker-compose.dev.yml up -d mongo redis"
+    "docker:restart": "docker compose -f infra/docker-compose.dev.yml restart backend mongo redis",
+    "docker:rebuild": "docker compose -f infra/docker-compose.dev.yml build --no-cache backend mongo redis && docker compose -f infra/docker-compose.dev.yml up -d backend mongo redis"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
   }
 }
 

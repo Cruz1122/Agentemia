@@ -2,7 +2,11 @@ fastapi==0.123.9
 uvicorn[standard]==0.23.0
 pymongo==4.15.5
 pydantic==2.12.1
+pydantic-settings==2.5.2
 python-dotenv==1.0.1
+python-jose[cryptography]==3.3.0
+passlib[argon2]==1.7.4
+pydantic[email]==2.12.1
 redis==5.0.8
 # agentes
 langchain==1.1.2

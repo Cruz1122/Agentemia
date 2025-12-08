@@ -60,3 +60,4 @@ Guía rápida para mantener consistencia en backend y frontend: patrones, labels
 - [ ] Docstrings de clases con autor y versión actual.
 - [ ] Changelog actualizado en `[Unreleased]`.
 - [ ] Estructura de carpetas y capas respetada.
+
