@@ -29,6 +29,9 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   - Layout protegido para rutas de aplicación con protección SSR
   - Contexto de usuario (UserContext) para acceso global al usuario autenticado
   - Helper de autenticación en servidor (`frontend/src/lib/api/auth-server.ts`)
+  - Integrate home labels for improved localization across components
+    - Added homeLabels to the project for consistent text across the Home, AddSubjectCard, EmptyState, and SubjectCard components
+    - Updated placeholder texts, titles, and button labels to utilize the new localization structure, enhancing the user experience and maintainability
 
 ### Changed - 2025-12-08
 - CORS configurado en el backend FastAPI para permitir solicitudes desde orígenes permitidos

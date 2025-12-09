@@ -3,6 +3,7 @@
 import { Subject, SubjectStatus, SubjectRole } from "@/types/subject";
 import { Badge } from "@/components/common/Badge";
 import { User, Calendar, FileText, Code, AlertTriangle, Mic } from "lucide-react";
+import { homeLabels } from "@/labels/home";
 
 interface SubjectCardProps {
   subject: Subject;
@@ -14,35 +15,35 @@ const statusConfig: Record<
   { label: string; className: string; progressColor: string }
 > = {
   active: {
-    label: "Activo",
+    label: homeLabels.status.active,
     className: "bg-green-500/10 text-green-400 border-green-500/20",
     progressColor: "bg-primary",
   },
   pending: {
-    label: "Pendiente",
+    label: homeLabels.status.pending,
     className: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
     progressColor: "bg-yellow-500",
   },
   delayed: {
-    label: "Retrasado",
+    label: homeLabels.status.delayed,
     className: "bg-red-500/10 text-red-400 border-red-500/20",
     progressColor: "bg-red-500",
   },
 };
 
 const roleLabels: Record<SubjectRole, string> = {
-  student: "Estudiante",
-  listener: "Oyente",
-  assistant: "Ayudante",
+  student: homeLabels.roles.student,
+  listener: homeLabels.roles.listener,
+  assistant: homeLabels.roles.assistant,
 };
 
 const eventIcons: Record<string, { icon: typeof Calendar; label: string }> = {
-  exam: { icon: Calendar, label: "Próximo evento" },
-  assignment: { icon: FileText, label: "Entrega" },
-  lab: { icon: Code, label: "Laboratorio" },
-  oral: { icon: Mic, label: "Examen Oral" },
-  warning: { icon: AlertTriangle, label: "Atención" },
-  event: { icon: Calendar, label: "Próximo evento" },
+  exam: { icon: Calendar, label: homeLabels.events.exam },
+  assignment: { icon: FileText, label: homeLabels.events.assignment },
+  lab: { icon: Code, label: homeLabels.events.lab },
+  oral: { icon: Mic, label: homeLabels.events.oral },
+  warning: { icon: AlertTriangle, label: homeLabels.events.warning },
+  event: { icon: Calendar, label: homeLabels.events.event },
 };
 
 export function SubjectCard({ subject, onClick }: SubjectCardProps) {
@@ -87,7 +88,7 @@ export function SubjectCard({ subject, onClick }: SubjectCardProps) {
       {/* Progress */}
       <div className="flex flex-col gap-2">
         <div className="flex justify-between text-xs font-medium text-text-secondary">
-          <span>Progreso general</span>
+          <span>{homeLabels.subjectCard.progress}</span>
           <span className="text-white">{subject.progress}%</span>
         </div>
         <div className="h-2 w-full bg-background-dark rounded-full overflow-hidden border border-border-dark">
@@ -106,7 +107,7 @@ export function SubjectCard({ subject, onClick }: SubjectCardProps) {
           </div>
           <div className="flex flex-col">
             <span className="text-[11px] uppercase tracking-wide font-bold text-text-secondary">
-              {eventConfig?.label || "Próximo evento"}
+              {eventConfig?.label || homeLabels.subjectCard.nextEvent}
             </span>
             <span className="text-sm font-medium text-white">
               {subject.nextEvent.title}

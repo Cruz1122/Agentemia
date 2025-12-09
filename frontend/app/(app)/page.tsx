@@ -9,6 +9,7 @@ import { AddSubjectCard } from "@/components/subject/AddSubjectCard";
 import { EmptyState } from "@/components/subject/EmptyState";
 import { Subject, Period } from "@/types/subject";
 import { Plus, Filter, ArrowUpDown } from "lucide-react";
+import { homeLabels } from "@/labels/home";
 
 // Mock data - será reemplazado por datos de API
 const mockPeriods: Period[] = [
@@ -151,7 +152,7 @@ export default function Home() {
                 {/* Search Bar */}
                 <div className="relative flex-1 max-w-xl">
                   <SearchBar
-                    placeholder="Buscar por nombre, código o profesor..."
+                    placeholder={homeLabels.search.placeholder}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
@@ -167,7 +168,7 @@ export default function Home() {
                   className="flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white font-medium rounded-lg text-sm px-5 py-3 transition-colors shadow-lg shadow-primary/20"
                 >
                   <Plus className="w-5 h-5" />
-                  <span className="hidden sm:inline">Crear asignatura</span>
+                  <span className="hidden sm:inline">{homeLabels.actions.createSubject}</span>
                 </button>
               </div>
             </div>

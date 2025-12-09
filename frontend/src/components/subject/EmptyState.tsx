@@ -1,6 +1,7 @@
 "use client";
 
 import { FolderOpen } from "lucide-react";
+import { homeLabels } from "@/labels/home";
 
 interface EmptyStateProps {
   onCreateClick?: () => void;
@@ -24,11 +25,10 @@ export function EmptyState({ onCreateClick, onJoinClick }: EmptyStateProps) {
         {/* Text Content */}
         <div className="flex flex-col items-center gap-3 text-center">
           <h3 className="text-white text-xl md:text-2xl font-bold leading-tight tracking-tight">
-            Aún no tienes subjects registrados
+            {homeLabels.emptyState.title}
           </h3>
           <p className="text-text-secondary text-sm md:text-base font-normal leading-relaxed max-w-sm">
-            Crea un subject o únete a uno con código para empezar a organizar tu estudio de manera
-            eficiente.
+            {homeLabels.emptyState.description}
           </p>
         </div>
 
@@ -38,13 +38,13 @@ export function EmptyState({ onCreateClick, onJoinClick }: EmptyStateProps) {
             onClick={onCreateClick}
             className="flex w-full sm:w-auto min-w-[160px] cursor-pointer items-center justify-center rounded-xl h-12 px-6 bg-primary hover:bg-primary-hover text-white text-sm font-bold leading-normal tracking-[0.015em] transition-all shadow-lg shadow-primary/30"
           >
-            <span className="truncate">Crear subject</span>
+            <span className="truncate">{homeLabels.emptyState.createButton}</span>
           </button>
           <button
             onClick={onJoinClick}
             className="flex w-full sm:w-auto min-w-[160px] cursor-pointer items-center justify-center rounded-xl h-12 px-6 bg-surface-dark hover:bg-[#3d354b] text-white text-sm font-bold leading-normal tracking-[0.015em] transition-all border border-border-dark hover:border-[#4a415a]"
           >
-            <span className="truncate">Unirme con código</span>
+            <span className="truncate">{homeLabels.emptyState.joinButton}</span>
           </button>
         </div>
       </div>
