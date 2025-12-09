@@ -44,6 +44,21 @@ export const homeLabels = {
     warning: "Atención",
     event: "Próximo evento",
   },
+  joinModal: {
+    title: "Unirse a una materia",
+    description: "Ingresa el código de invitación para unirte",
+    codePlaceholder: "Ej: ABCD-1234",
+    joinButton: "Unirme",
+    cancelButton: "Cancelar",
+    success: "Te has unido exitosamente a la materia",
+    error: {
+      invalidCode: "El código de invitación ingresado no es válido",
+      courseNotFound: "No se encontró una materia con ese código de invitación",
+      banned: "No puedes unirte a este curso. Has sido vetado.",
+      alreadyMember: "Ya eres miembro de esta materia",
+      generic: "Error al unirse a la materia. Por favor, intenta de nuevo.",
+    },
+  },
 } as const;
 
 export type HomeLabels = typeof homeLabels;

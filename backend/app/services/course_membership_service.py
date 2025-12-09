@@ -6,7 +6,7 @@ Version: 0.1.0
 from datetime import datetime, timezone
 from typing import Literal
 from app.models.course_membership import CourseMembership
-from app.repositories import course_membership_repository
+from app.repositories import course_membership_repository, course_repository
 
 
 def create_membership(
@@ -128,4 +128,55 @@ def get_course_members(course_id: str) -> list[CourseMembership]:
         Lista de membresías del curso.
     """
     return course_membership_repository.get_by_course_id(course_id)
+
+
+def join_course_by_code(user_id: str, code: str) -> CourseMembership:
+    """Permite a un usuario unirse a un curso usando su código de invitación.
+
+    Args:
+        user_id: ID del usuario que se quiere unir.
+        code: Código de invitación (formato XXXX-XXXX).
+
+    Returns:
+        CourseMembership creado o existente.
+
+    Raises:
+        ValueError: Si el curso no existe.
+        PermissionError: Si el usuario está vetado (membresía inactive) o si el curso es privado.
+    """
+    # Buscar el curso por código de invitación
+    course = course_repository.get_by_invitation_code(code)
+    if not course:
+        raise ValueError(f"No se encontró una materia con el código de invitación {code}")
+    
+    # Verificar que el curso sea público
+    if course.visibility != "public":
+        raise PermissionError("Las materias privadas no permiten unirse por código. Usa el enlace de invitación.")
+    
+    # Verificar si ya existe membresía
+    existing_membership = course_membership_repository.get_by_user_and_course(
+        user_id, course.id
+    )
+    
+    if existing_membership:
+        # Si ya existe y está activa, lanzar error indicando que ya es miembro
+        if existing_membership.status == "active":
+            raise ValueError(f"Ya perteneces a la asignatura {course.name}")
+        # Si está inactive, el usuario está vetado
+        else:
+            raise PermissionError("No puedes unirte a este curso. Has sido vetado.")
+    
+    # Si no existe membresía, crear una nueva
+    now = datetime.now(timezone.utc)
+    membership = CourseMembership(
+        id="",
+        user_id=user_id,
+        course_id=course.id,
+        role="user",
+        status="active",
+        created_at=now,
+        updated_at=now,
+    )
+    
+    return course_membership_repository.create(membership)
 

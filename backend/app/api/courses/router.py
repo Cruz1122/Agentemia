@@ -11,8 +11,19 @@ from app.api.courses.schemas import (
     CourseResponse,
     CourseWithMembershipResponse,
     CourseCreateRequest,
+    CourseJoinRequest,
+    CourseJoinResponse,
+    CourseMembershipResponse,
+    CourseInvitationLinkResponse,
+    CourseJoinByLinkRequest,
+    CourseInvitationInfoResponse,
 )
+from app.api.courses.deps import require_course_role
 from app.services import course_service
+from app.services import course_membership_service
+from app.repositories import course_repository
+from app.utils.invitation_token import generate_invitation_token, verify_invitation_token
+from datetime import datetime, timezone
 
 router = APIRouter()
 
@@ -30,6 +41,56 @@ async def get_my_courses(
         Lista de cursos con datos de membresía del usuario.
     """
     return course_service.get_user_courses(current_user.id)
+
+
+@router.get("/join/invite/{token}", response_model=CourseInvitationInfoResponse)
+async def get_invitation_info(token: str) -> CourseInvitationInfoResponse:
+    """Obtiene información básica de un curso desde un enlace de invitación (público).
+
+    Args:
+        token: Token de invitación.
+
+    Returns:
+        Información básica del curso.
+
+    Raises:
+        HTTPException: Si el token es inválido o el curso no existe.
+    """
+    # Validar token
+    payload = verify_invitation_token(token)
+    if not payload:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El enlace de invitación no es válido o ha expirado",
+        )
+    
+    course_id = payload.get("course_id")
+    if not course_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El enlace de invitación no es válido",
+        )
+    
+    # Obtener el curso
+    course = course_service.get_course_by_id(course_id)
+    if not course:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No se encontró la materia. Puede que haya sido eliminada.",
+        )
+    
+    # Verificar que el token coincida con el almacenado en el curso
+    if course.invitation_token != token:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El enlace de invitación no es válido o ha sido regenerado",
+        )
+    
+    return CourseInvitationInfoResponse(
+        name=course.name,
+        description=course.description,
+        period=course.period,
+    )
 
 
 @router.get("/{course_id}", response_model=CourseResponse)
@@ -78,6 +139,7 @@ async def get_course(
         visibility=course.visibility,
         created_by=course.created_by,
         invitation_code=course.invitation_code,
+        invitation_token=course.invitation_token,
         color=course.color,
         icon=course.icon,
         created_at=course.created_at,
@@ -110,9 +172,304 @@ async def create_course(
         visibility=course.visibility,
         created_by=course.created_by,
         invitation_code=course.invitation_code,
+        invitation_token=course.invitation_token,
         color=course.color,
         icon=course.icon,
         created_at=course.created_at,
         updated_at=course.updated_at,
+    )
+
+
+@router.post("/join", response_model=CourseJoinResponse, status_code=status.HTTP_200_OK)
+async def join_course(
+    data: CourseJoinRequest,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> CourseJoinResponse:
+    """Permite a un usuario unirse a un curso usando su código de invitación.
+
+    Args:
+        data: Request con el código de invitación.
+        current_user: Usuario autenticado.
+
+    Returns:
+        Datos del curso y membresía creada o existente.
+
+    Raises:
+        HTTPException: Si el curso no existe, el usuario está vetado o hay otro error.
+    """
+    # Validar que el código no esté vacío
+    if not data.code or not data.code.strip():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El código de invitación es requerido. Ingresa un código válido.",
+        )
+    
+    try:
+        # Intentar unirse al curso
+        membership = course_membership_service.join_course_by_code(
+            current_user.id, data.code
+        )
+        
+        # Obtener el curso
+        course = course_service.get_course_by_id(membership.course_id)
+        if not course:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No se encontró la materia. Puede que haya sido eliminada.",
+            )
+        
+        # Determinar mensaje según si es nueva membresía o ya existía
+        # Verificar si la membresía fue creada recientemente (en los últimos 3 segundos)
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc)
+        message = "Te has unido exitosamente al curso"
+        
+        # Manejar el caso cuando created_at puede ser None
+        if membership.created_at:
+            try:
+                time_since_creation = (now - membership.created_at).total_seconds()
+                # Si fue creada hace más de 3 segundos, probablemente ya existía
+                if time_since_creation > 3:
+                    message = "Ya eres miembro de este curso"
+            except (TypeError, AttributeError):
+                # Si hay algún problema con la fecha, asumir que es nueva membresía
+                pass
+        
+        # Asegurar que los campos datetime no sean None
+        # Si no tienen fecha, usar la fecha actual
+        course_created_at = course.created_at or now
+        course_updated_at = course.updated_at or now
+        
+        # Asegurar que los campos datetime de la membresía tampoco sean None
+        membership_created_at = membership.created_at or now
+        membership_updated_at = membership.updated_at or now
+        
+        return CourseJoinResponse(
+            course=CourseResponse(
+                id=course.id,
+                code=course.code,
+                name=course.name,
+                description=course.description,
+                period=course.period,
+                visibility=course.visibility,
+                created_by=course.created_by,
+                invitation_code=course.invitation_code,
+                invitation_token=course.invitation_token,
+                color=course.color,
+                icon=course.icon,
+                created_at=course_created_at,
+                updated_at=course_updated_at,
+            ),
+            membership=CourseMembershipResponse(
+                id=membership.id,
+                user_id=membership.user_id,
+                course_id=membership.course_id,
+                role=membership.role,
+                status=membership.status,
+                created_at=membership_created_at,
+                updated_at=membership_updated_at,
+            ),
+            message=message,
+        )
+    except HTTPException:
+        # Re-lanzar HTTPException tal cual
+        raise
+    except ValueError as e:
+        # Curso no encontrado, código inválido, o ya es miembro
+        error_message = str(e).lower()
+        
+        # Curso no encontrado
+        if "no encontró" in error_message or "not found" in error_message or "código de invitación" in error_message:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No se encontró una materia con ese código de invitación. Verifica que el código sea correcto.",
+            )
+        # Ya es miembro
+        elif "ya perteneces" in error_message or "ya eres miembro" in error_message:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=str(e),  # Mantener el mensaje original que incluye el nombre de la materia
+            )
+        # Código inválido o formato incorrecto
+        elif "código" in error_message and ("inválido" in error_message or "formato" in error_message or "requerido" in error_message):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="El código de invitación no es válido. Debe tener formato XXXX-XXXX (8 caracteres alfanuméricos).",
+            )
+        # Otros errores de validación
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=str(e) if str(e) else "El código de invitación proporcionado no es válido.",
+            )
+    except PermissionError as e:
+        # Usuario vetado
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(e) if str(e) else "No tienes permiso para unirte a esta materia.",
+        )
+    except Exception as e:
+        # Otro error inesperado
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Ocurrió un error al procesar la solicitud. Por favor, intenta de nuevo más tarde.",
+        )
+
+
+@router.post("/{course_id}/invitation-link", response_model=CourseInvitationLinkResponse)
+async def generate_invitation_link(
+    course_id: str,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> CourseInvitationLinkResponse:
+    """Genera un enlace de invitación para un curso privado.
+
+    Args:
+        course_id: ID del curso.
+        current_user: Usuario autenticado.
+
+    Returns:
+        Enlace de invitación generado.
+
+    Raises:
+        HTTPException: Si el curso no existe, no es privado o el usuario no tiene permisos.
+    """
+    # Verificar que el usuario sea admin o moderator del curso
+    require_course_role({"admin", "moderator"}, course_id, current_user)
+    
+    # Obtener el curso
+    course = course_service.get_course_by_id(course_id)
+    if not course:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Curso no encontrado",
+        )
+    
+    # Verificar que el curso sea privado
+    if course.visibility != "private":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Los enlaces de invitación solo están disponibles para materias privadas",
+        )
+    
+    # Generar token de invitación
+    token = generate_invitation_token(course_id)
+    
+    # Actualizar el curso con el token
+    course.invitation_token = token
+    course.updated_at = datetime.now(timezone.utc)
+    course_repository.update(course)
+    
+    # Retornar el enlace completo
+    invitation_link = f"/join/invite/{token}"
+    
+    return CourseInvitationLinkResponse(invitation_link=invitation_link)
+
+
+@router.post("/join-by-link", response_model=CourseJoinResponse)
+async def join_course_by_link(
+    data: CourseJoinByLinkRequest,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> CourseJoinResponse:
+    """Permite a un usuario unirse a un curso usando un enlace de invitación.
+
+    Args:
+        data: Request con el token de invitación.
+        current_user: Usuario autenticado.
+
+    Returns:
+        Datos del curso y membresía creada o existente.
+
+    Raises:
+        HTTPException: Si el token es inválido, el curso no existe o hay otro error.
+    """
+    # Validar token
+    payload = verify_invitation_token(data.token)
+    if not payload:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El enlace de invitación no es válido o ha expirado",
+        )
+    
+    course_id = payload.get("course_id")
+    if not course_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El enlace de invitación no es válido",
+        )
+    
+    # Obtener el curso
+    course = course_service.get_course_by_id(course_id)
+    if not course:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No se encontró la materia. Puede que haya sido eliminada.",
+        )
+    
+    # Verificar que el token coincida con el almacenado en el curso
+    if course.invitation_token != data.token:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El enlace de invitación no es válido o ha sido regenerado",
+        )
+    
+    # Verificar si ya existe membresía
+    from app.repositories import course_membership_repository
+    existing_membership = course_membership_repository.get_by_user_and_course(
+        current_user.id, course_id
+    )
+    
+    if existing_membership:
+        # Si ya existe y está activa, lanzar error indicando que ya es miembro
+        if existing_membership.status == "active":
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Ya perteneces a la asignatura {course.name}",
+            )
+        # Si está inactive, el usuario está vetado
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="No puedes unirte a este curso. Has sido vetado.",
+            )
+    
+    # Crear nueva membresía
+    now = datetime.now(timezone.utc)
+    membership = course_membership_service.create_membership(
+        course_id=course_id,
+        user_id=current_user.id,
+        role="user",
+    )
+    
+    # Asegurar que los campos datetime no sean None
+    course_created_at = course.created_at or now
+    course_updated_at = course.updated_at or now
+    membership_created_at = membership.created_at or now
+    membership_updated_at = membership.updated_at or now
+    
+    return CourseJoinResponse(
+        course=CourseResponse(
+            id=course.id,
+            code=course.code,
+            name=course.name,
+            description=course.description,
+            period=course.period,
+            visibility=course.visibility,
+            created_by=course.created_by,
+            invitation_code=course.invitation_code,
+            color=course.color,
+            icon=course.icon,
+            created_at=course_created_at,
+            updated_at=course_updated_at,
+        ),
+        membership=CourseMembershipResponse(
+            id=membership.id,
+            user_id=membership.user_id,
+            course_id=membership.course_id,
+            role=membership.role,
+            status=membership.status,
+            created_at=membership_created_at,
+            updated_at=membership_updated_at,
+        ),
+        message="Te has unido exitosamente al curso",
     )
 

@@ -7,6 +7,7 @@ import { SubjectCard } from "@/components/subject/SubjectCard";
 import { AddSubjectCard } from "@/components/subject/AddSubjectCard";
 import { EmptyState } from "@/components/subject/EmptyState";
 import { SubjectModal } from "@/components/subject/SubjectModal";
+import { JoinCourseModal } from "@/components/subject/JoinCourseModal";
 import { Subject, Period, SubjectFormData } from "@/types/subject";
 import { Plus, Loader2 } from "lucide-react";
 import { homeLabels } from "@/labels/home";
@@ -52,6 +53,7 @@ function mapCourseToSubject(course: CourseWithMembershipResponse): Subject {
     periodId: course.period,
     isPublic: course.visibility === "public",
     invitationCode: course.invitation_code || undefined,
+    invitationToken: course.invitation_token || null,
     // Campos calculados para la UI
     professor: course.created_by_name, // Nombre del administrador/creador
     progress: 0, // TODO: Calcular progreso real
@@ -64,37 +66,39 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<"create" | "edit">("create");
   const [editingSubject, setEditingSubject] = useState<Subject | undefined>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
 
+  // Función para cargar materias
+  const loadCourses = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const courses = await getCourses();
+      const mappedSubjects = courses.map(mapCourseToSubject);
+      setSubjects(mappedSubjects);
+      
+      // Si hay materias y no hay período seleccionado, seleccionar el primero
+      if (mappedSubjects.length > 0 && !selectedPeriodId) {
+        const firstPeriod = mappedSubjects[0].period;
+        setSelectedPeriodId(firstPeriod);
+      }
+    } catch (err) {
+      console.error("Error al cargar materias:", err);
+      const errorMessage = getErrorMessage(err, "No se pudieron cargar las materias. Por favor, intenta de nuevo.");
+      setError(errorMessage);
+      toast.error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Cargar materias del usuario al montar el componente
   useEffect(() => {
-    async function loadCourses() {
-      try {
-        setLoading(true);
-        setError(null);
-        const courses = await getCourses();
-        const mappedSubjects = courses.map(mapCourseToSubject);
-        setSubjects(mappedSubjects);
-        
-        // Si hay materias y no hay período seleccionado, seleccionar el primero
-        if (mappedSubjects.length > 0 && !selectedPeriodId) {
-          const firstPeriod = mappedSubjects[0].period;
-          setSelectedPeriodId(firstPeriod);
-        }
-      } catch (err) {
-        console.error("Error al cargar materias:", err);
-        const errorMessage = getErrorMessage(err, "No se pudieron cargar las materias. Por favor, intenta de nuevo.");
-        setError(errorMessage);
-        toast.error(errorMessage);
-      } finally {
-        setLoading(false);
-      }
-    }
-
     loadCourses();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Solo ejecutar al montar
@@ -193,8 +197,17 @@ export default function Home() {
   };
 
   const handleJoinSubject = () => {
-    // TODO: Abrir modal de unirse con código
-    console.log("Unirse con código");
+    setIsJoinModalOpen(true);
+  };
+
+  const handleJoinSuccess = async (coursePeriod?: string) => {
+    // Recargar la lista de materias después de unirse exitosamente
+    await loadCourses();
+    
+    // Cambiar al período académico correspondiente si se proporciona
+    if (coursePeriod) {
+      setSelectedPeriodId(coursePeriod);
+    }
   };
 
   const handleSubjectClick = (subjectId: string) => {
@@ -269,6 +282,12 @@ export default function Home() {
               {/* Action Buttons */}
               <div className="flex items-center gap-2">
                 <button
+                  onClick={handleJoinSubject}
+                  className="flex items-center justify-center gap-2 bg-surface-dark hover:bg-[#3d354b] text-white font-medium rounded-lg text-sm px-5 py-3 transition-colors border border-border-dark hover:border-[#4a415a]"
+                >
+                  <span className="hidden sm:inline">{homeLabels.actions.joinWithCode}</span>
+                </button>
+                <button
                   onClick={handleCreateSubject}
                   className="flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white font-medium rounded-lg text-sm px-5 py-3 transition-colors shadow-lg shadow-primary/20"
                 >
@@ -281,7 +300,7 @@ export default function Home() {
           {/* Content Grid */}
           <div className="flex-1 overflow-y-auto">
             {filteredSubjects.length === 0 && searchQuery === "" ? (
-              <EmptyState onCreateClick={handleCreateSubject} onJoinClick={handleJoinSubject} />
+              <EmptyState onCreateClick={handleCreateSubject} />
             ) : filteredSubjects.length === 0 && searchQuery !== "" ? (
               <div className="flex flex-col items-center justify-center h-64 text-center">
                 <p className="text-slate-600 dark:text-slate-400 text-lg">
@@ -304,6 +323,7 @@ export default function Home() {
                     <SubjectCard
                       subject={subject}
                       onClick={() => handleSubjectClick(subject.id)}
+                      onEdit={handleEditSubject}
                     />
                   </div>
                 ))}
@@ -329,6 +349,13 @@ export default function Home() {
         mode={modalMode}
         initialData={editingSubject}
         periods={academicPeriods}
+      />
+
+      {/* Modal de unirse con código */}
+      <JoinCourseModal
+        isOpen={isJoinModalOpen}
+        onClose={() => setIsJoinModalOpen(false)}
+        onSuccess={handleJoinSuccess}
       />
     </div>
   );

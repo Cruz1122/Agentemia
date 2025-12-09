@@ -8,6 +8,7 @@ from app.models.course import Course
 from app.models.course_membership import CourseMembership
 from app.repositories import course_repository, course_membership_repository
 from app.api.courses.schemas import CourseCreateRequest, CourseWithMembershipResponse
+from app.utils.invitation_code import generate_invitation_code
 
 
 def create_course(user_id: str, data: CourseCreateRequest) -> Course:
@@ -20,6 +21,11 @@ def create_course(user_id: str, data: CourseCreateRequest) -> Course:
     Returns:
         Course creado.
     """
+    # Generar código de invitación automáticamente si no se proporciona
+    invitation_code = data.invitation_code
+    if not invitation_code:
+        invitation_code = generate_invitation_code()
+    
     # Crear el curso
     course = Course.create_new(
         code=data.code,
@@ -28,7 +34,7 @@ def create_course(user_id: str, data: CourseCreateRequest) -> Course:
         period=data.period,
         created_by=user_id,
         visibility=data.visibility,
-        invitation_code=data.invitation_code,
+        invitation_code=invitation_code,
         color=data.color,
         icon=data.icon,
     )
@@ -104,6 +110,7 @@ def get_user_courses(user_id: str) -> list[CourseWithMembershipResponse]:
                 created_by=course.created_by,
                 created_by_name=creator_name,
                 invitation_code=course.invitation_code,
+                invitation_token=course.invitation_token,
                 color=course.color,
                 icon=course.icon,
                 created_at=course.created_at,

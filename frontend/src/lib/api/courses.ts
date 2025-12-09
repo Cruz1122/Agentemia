@@ -19,6 +19,7 @@ export interface CourseResponse {
   visibility: "public" | "private";
   created_by: string;
   invitation_code?: string | null;
+  invitation_token?: string | null;
   color?: string | null;
   icon?: string | null;
   created_at: string;
@@ -35,6 +36,7 @@ export interface CourseWithMembershipResponse {
   created_by: string;
   created_by_name: string;  // Nombre del creador/administrador
   invitation_code?: string | null;
+  invitation_token?: string | null;
   color?: string | null;
   icon?: string | null;
   created_at: string;
@@ -53,6 +55,26 @@ export interface CourseCreateRequest {
   invitation_code?: string | null;
   color?: string | null;
   icon?: string | null;
+}
+
+export interface CourseJoinRequest {
+  code: string;
+}
+
+export interface CourseMembershipResponse {
+  id: string;
+  user_id: string;
+  course_id: string;
+  role: "user" | "moderator" | "admin";
+  status: "active" | "inactive";
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface CourseJoinResponse {
+  course: CourseResponse;
+  membership: CourseMembershipResponse;
+  message: string;
 }
 
 /**
@@ -115,6 +137,111 @@ export async function createCourse(data: CourseCreateRequest): Promise<CourseRes
   if (!response.ok) {
     const { fieldErrors, generalError } = await parseServerErrors(response);
     const errorMessage = generalError || "Error al crear la materia";
+    const error = new ApiError(errorMessage, fieldErrors, response.status);
+    throw error;
+  }
+
+  return response.json();
+}
+
+/**
+ * Permite a un usuario unirse a un curso usando su código.
+ */
+export async function joinCourse(code: string): Promise<CourseJoinResponse> {
+  const response = await fetch(`${API_BASE_URL}/courses/join`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify({ code }),
+  });
+
+  if (!response.ok) {
+    const { fieldErrors, generalError } = await parseServerErrors(response);
+    // Siempre usar el mensaje del servidor si está disponible
+    const errorMessage = generalError || "Error al unirse al curso";
+    const error = new ApiError(errorMessage, fieldErrors, response.status);
+    throw error;
+  }
+
+  return response.json();
+}
+
+export interface CourseInvitationLinkResponse {
+  invitation_link: string;
+}
+
+export interface CourseInvitationInfoResponse {
+  name: string;
+  description: string;
+  period: string;
+}
+
+/**
+ * Genera un enlace de invitación para un curso privado.
+ */
+export async function generateInvitationLink(
+  courseId: string
+): Promise<CourseInvitationLinkResponse> {
+  const response = await fetch(`${API_BASE_URL}/courses/${courseId}/invitation-link`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    const { fieldErrors, generalError } = await parseServerErrors(response);
+    const errorMessage = generalError || "Error al generar el enlace de invitación";
+    const error = new ApiError(errorMessage, fieldErrors, response.status);
+    throw error;
+  }
+
+  return response.json();
+}
+
+/**
+ * Permite a un usuario unirse a un curso usando un enlace de invitación.
+ */
+export async function joinCourseByLink(token: string): Promise<CourseJoinResponse> {
+  const response = await fetch(`${API_BASE_URL}/courses/join-by-link`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify({ token }),
+  });
+
+  if (!response.ok) {
+    const { fieldErrors, generalError } = await parseServerErrors(response);
+    const errorMessage = generalError || "Error al unirse al curso";
+    const error = new ApiError(errorMessage, fieldErrors, response.status);
+    throw error;
+  }
+
+  return response.json();
+}
+
+/**
+ * Obtiene información básica de un curso desde un enlace de invitación (público).
+ */
+export async function getInvitationInfo(
+  token: string
+): Promise<CourseInvitationInfoResponse> {
+  const response = await fetch(`${API_BASE_URL}/courses/join/invite/${token}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    const { fieldErrors, generalError } = await parseServerErrors(response);
+    const errorMessage = generalError || "Error al obtener la información del curso";
     const error = new ApiError(errorMessage, fieldErrors, response.status);
     throw error;
   }

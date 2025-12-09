@@ -52,6 +52,7 @@ export interface Subject {
   periodId?: string;
   isPublic?: boolean;
   invitationCode?: string;
+  invitationToken?: string | null;
 }
 
 /**

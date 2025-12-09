@@ -43,6 +43,54 @@ def get_by_id(course_id: str) -> Course | None:
     return None
 
 
+def get_by_code(code: str) -> Course | None:
+    """Obtiene un curso por su código.
+
+    Args:
+        code: Código del curso (formato XXX-XXX).
+
+    Returns:
+        Course encontrado o None si no existe.
+    """
+    # Normalizar el código al formato XXX-XXX
+    normalized_code = code.replace(" ", "").replace("-", "").upper()
+    if len(normalized_code) == 6 and normalized_code.isalnum():
+        normalized_code = f"{normalized_code[:3]}-{normalized_code[3:]}"
+    else:
+        # Si no tiene el formato correcto, usar el código tal cual
+        normalized_code = code.strip().upper()
+    
+    collection = get_collection("courses")
+    doc = collection.find_one({"code": normalized_code})
+    if doc:
+        return Course.from_dict(doc)
+    return None
+
+
+def get_by_invitation_code(invitation_code: str) -> Course | None:
+    """Obtiene un curso por su código de invitación.
+
+    Args:
+        invitation_code: Código de invitación (formato XXXX-XXXX).
+
+    Returns:
+        Course encontrado o None si no existe.
+    """
+    # Normalizar el código al formato XXXX-XXXX
+    normalized_code = invitation_code.replace(" ", "").replace("-", "").upper()
+    if len(normalized_code) == 8 and normalized_code.isalnum():
+        normalized_code = f"{normalized_code[:4]}-{normalized_code[4:]}"
+    else:
+        # Si no tiene el formato correcto, usar el código tal cual
+        normalized_code = invitation_code.strip().upper()
+    
+    collection = get_collection("courses")
+    doc = collection.find_one({"invitation_code": normalized_code})
+    if doc:
+        return Course.from_dict(doc)
+    return None
+
+
 def get_by_user_id(user_id: str) -> list[Course]:
     """Obtiene todos los cursos donde el usuario tiene membresía activa.
 

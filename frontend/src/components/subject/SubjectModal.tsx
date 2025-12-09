@@ -6,6 +6,7 @@ import {
   Calculator,
   Check,
   ChevronDown,
+  Copy,
   Cpu,
   FlaskConical,
   Globe2,
@@ -23,6 +24,7 @@ import { Textarea } from "@/components/common/Textarea";
 import { Button } from "@/components/common/Button";
 import { subjectLabels } from "@/labels";
 import { SubjectFormData, Period, Subject } from "@/types/subject";
+import { generateInvitationLink } from "@/lib/api/courses";
 
 interface SubjectModalProps {
   isOpen: boolean;
@@ -90,6 +92,11 @@ export function SubjectModal({
   const [isGeneratingCode, setIsGeneratingCode] = useState(false);
   const [codeMessage, setCodeMessage] = useState<string | null>(null);
   const [colorError, setColorError] = useState<string | null>(null);
+  const [isCopied, setIsCopied] = useState(false);
+  const [invitationLink, setInvitationLink] = useState<string | null>(null);
+  const [isGeneratingLink, setIsGeneratingLink] = useState(false);
+  const [linkMessage, setLinkMessage] = useState<string | null>(null);
+  const [isLinkCopied, setIsLinkCopied] = useState(false);
 
   // Inicializar con datos existentes en modo edición
   useEffect(() => {
@@ -107,6 +114,14 @@ export function SubjectModal({
           icon: initialData.icon || iconOptions[0].value,
         });
         setCustomColor(colorToUse);
+        
+        // Si hay un token de invitación existente, construir el enlace
+        if (initialData.invitationToken) {
+          const fullLink = `${window.location.origin}/join/invite/${initialData.invitationToken}`;
+          setInvitationLink(fullLink);
+        } else {
+          setInvitationLink(null);
+        }
       } else {
         // Reset para creación
         setFormData({
@@ -120,9 +135,12 @@ export function SubjectModal({
           icon: iconOptions[0].value,
         });
         setCustomColor(colorOptions[0].value);
+        setInvitationLink(null);
       }
       setShowAdvanced(false);
       setErrors({});
+      setLinkMessage(null);
+      setIsLinkCopied(false);
     }
   }, [isOpen, initialData, mode]);
 
@@ -208,25 +226,29 @@ export function SubjectModal({
     return Object.keys(newErrors).length === 0;
   };
 
-  // Generar código de invitación
+  // Generar código de invitación en formato XXXX-XXXX (8 caracteres alfanuméricos)
   const generateInvitationCode = async () => {
-    const base = (formData.code || formData.name || "MAT")
-      .replace(/\s+/g, "")
-      .slice(0, 8)
-      .toUpperCase();
-    const period = periods.find((p) => p.id === formData.periodId);
-    const periodStr = period ? `${period.year}-${period.semester || 1}` : "2025-1";
-
     setIsGeneratingCode(true);
     setCodeMessage("Buscando código único...");
 
     try {
       let attempts = 0;
       let uniqueCode = "";
+      const maxAttempts = 20;
 
-      while (attempts < 5 && !uniqueCode) {
-        const randomChunk = Math.random().toString(36).substring(2, 6).toUpperCase();
-        const candidate = `${base}-${periodStr}-${randomChunk}`;
+      // Caracteres permitidos: letras mayúsculas y números
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+      while (attempts < maxAttempts && !uniqueCode) {
+        // Generar 8 caracteres aleatorios
+        let randomCode = "";
+        for (let i = 0; i < 8; i++) {
+          randomCode += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        
+        // Formatear como XXXX-XXXX
+        const candidate = `${randomCode.slice(0, 4)}-${randomCode.slice(4)}`;
+        
         // Verificar en base de datos
         const isUnique = await validateInvitationCodeUniqueness(candidate);
         if (isUnique) {
@@ -246,6 +268,77 @@ export function SubjectModal({
       setCodeMessage("Error al validar el código, revisa tu conexión.");
     } finally {
       setIsGeneratingCode(false);
+    }
+  };
+
+  // Copiar código de invitación al portapapeles
+  const handleCopyInvitationCode = async () => {
+    if (!formData.invitationCode) {
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(formData.invitationCode);
+      setIsCopied(true);
+      const previousMessage = codeMessage;
+      setCodeMessage("Código copiado al portapapeles");
+      
+      // Resetear el estado después de 2 segundos
+      setTimeout(() => {
+        setIsCopied(false);
+        if (previousMessage && previousMessage !== "Código copiado al portapapeles") {
+          setCodeMessage(previousMessage);
+        } else {
+          setCodeMessage(null);
+        }
+      }, 2000);
+    } catch (error) {
+      console.error("Error al copiar código:", error);
+      setCodeMessage("Error al copiar el código");
+    }
+  };
+
+  // Generar enlace de invitación
+  const handleGenerateInvitationLink = async () => {
+    if (!initialData?.id || mode !== "edit") {
+      return;
+    }
+
+    setIsGeneratingLink(true);
+    setLinkMessage(null);
+
+    try {
+      const response = await generateInvitationLink(initialData.id);
+      const fullLink = `${window.location.origin}${response.invitation_link}`;
+      setInvitationLink(fullLink);
+      setLinkMessage(labels.form.access.invitationLink.copied);
+    } catch (error) {
+      console.error("Error al generar enlace:", error);
+      setLinkMessage(labels.form.access.invitationLink.error);
+    } finally {
+      setIsGeneratingLink(false);
+    }
+  };
+
+  // Copiar enlace de invitación al portapapeles
+  const handleCopyInvitationLink = async () => {
+    if (!invitationLink) {
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(invitationLink);
+      setIsLinkCopied(true);
+      setLinkMessage(labels.form.access.invitationLink.copied);
+      
+      // Resetear el estado después de 2 segundos
+      setTimeout(() => {
+        setIsLinkCopied(false);
+        setLinkMessage(null);
+      }, 2000);
+    } catch (error) {
+      console.error("Error al copiar enlace:", error);
+      setLinkMessage("Error al copiar el enlace");
     }
   };
 
@@ -486,49 +579,138 @@ export function SubjectModal({
             </div>
           </div>
 
-          {/* Código de invitación */}
-          <div>
-            <label className="block text-sm font-medium text-slate-900 dark:text-white mb-2">
-              {labels.form.access.invitationCode.label}
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={formData.invitationCode}
-                readOnly
-                placeholder={labels.form.access.invitationCode.placeholder}
-                className="
-                  flex-1 rounded-lg border
-                  border-slate-200 dark:border-border-dark
-                  bg-slate-100 dark:bg-surface-input
-                  px-4 py-3
-                  text-slate-900 dark:text-white
-                  placeholder:text-slate-400 dark:placeholder:text-text-secondary
-                  cursor-not-allowed
-                  transition-colors
-                "
-              />
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={generateInvitationCode}
-                disabled={isGeneratingCode}
-                className="px-4 py-3 whitespace-nowrap disabled:opacity-60"
-              >
-                {isGeneratingCode
-                  ? "Generando..."
-                  : isCreate
-                    ? labels.form.access.invitationCode.generate
-                    : labels.form.access.invitationCode.regenerate}
-              </Button>
+          {/* Código de invitación - Solo para materias públicas */}
+          {formData.isPublic && (
+            <div>
+              <label className="block text-sm font-medium text-slate-900 dark:text-white mb-2">
+                {labels.form.access.invitationCode.label}
+              </label>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <input
+                    type="text"
+                    value={formData.invitationCode}
+                    readOnly
+                    placeholder={labels.form.access.invitationCode.placeholder}
+                    className="
+                      w-full rounded-lg border
+                      border-slate-200 dark:border-border-dark
+                      bg-slate-100 dark:bg-surface-input
+                      px-4 py-3 pr-10
+                      text-slate-900 dark:text-white
+                      placeholder:text-slate-400 dark:placeholder:text-text-secondary
+                      cursor-not-allowed
+                      transition-colors
+                    "
+                  />
+                  {formData.invitationCode && (
+                    <button
+                      type="button"
+                      onClick={handleCopyInvitationCode}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                      title="Copiar código"
+                    >
+                      {isCopied ? (
+                        <Check className="w-4 h-4 text-green-600 dark:text-green-400" />
+                      ) : (
+                        <Copy className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+                      )}
+                    </button>
+                  )}
+                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={generateInvitationCode}
+                  disabled={isGeneratingCode}
+                  className="px-4 py-3 whitespace-nowrap disabled:opacity-60"
+                >
+                  {isGeneratingCode
+                    ? "Generando..."
+                    : isCreate
+                      ? labels.form.access.invitationCode.generate
+                      : labels.form.access.invitationCode.regenerate}
+                </Button>
+              </div>
+              {codeMessage && (
+                <p className="text-xs text-slate-500 dark:text-text-secondary mt-1 flex items-center gap-2">
+                  <Check className="w-4 h-4 text-primary" />
+                  {codeMessage}
+                </p>
+              )}
             </div>
-            {codeMessage && (
-              <p className="text-xs text-slate-500 dark:text-text-secondary mt-1 flex items-center gap-2">
-                <Check className="w-4 h-4 text-primary" />
-                {codeMessage}
+          )}
+
+          {/* Enlace de invitación - Solo para materias privadas */}
+          {!formData.isPublic && mode === "edit" && initialData && (
+            <div>
+              <label className="block text-sm font-medium text-slate-900 dark:text-white mb-2">
+                {labels.form.access.invitationLink.title}
+              </label>
+              <p className="text-xs text-slate-500 dark:text-text-secondary mb-3">
+                {labels.form.access.invitationLink.description}
               </p>
-            )}
-          </div>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <input
+                    type="text"
+                    value={invitationLink || ""}
+                    readOnly
+                    placeholder={labels.form.access.invitationLink.empty}
+                    className="
+                      w-full rounded-lg border
+                      border-slate-200 dark:border-border-dark
+                      bg-slate-100 dark:bg-surface-input
+                      px-4 py-3 pr-10
+                      text-slate-900 dark:text-white
+                      placeholder:text-slate-400 dark:placeholder:text-text-secondary
+                      cursor-not-allowed
+                      transition-colors
+                    "
+                  />
+                  {invitationLink && (
+                    <button
+                      type="button"
+                      onClick={handleCopyInvitationLink}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                      title="Copiar enlace"
+                    >
+                      {isLinkCopied ? (
+                        <Check className="w-4 h-4 text-green-600 dark:text-green-400" />
+                      ) : (
+                        <Copy className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+                      )}
+                    </button>
+                  )}
+                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={handleGenerateInvitationLink}
+                  disabled={isGeneratingLink}
+                  className="px-4 py-3 whitespace-nowrap disabled:opacity-60"
+                >
+                  {isGeneratingLink
+                    ? labels.form.access.invitationLink.loading
+                    : invitationLink
+                      ? labels.form.access.invitationLink.regenerate
+                      : labels.form.access.invitationLink.generate}
+                </Button>
+              </div>
+              {linkMessage && (
+                <p className={`text-xs mt-1 flex items-center gap-2 ${
+                  linkMessage === labels.form.access.invitationLink.error
+                    ? "text-red-500 dark:text-red-400"
+                    : "text-slate-500 dark:text-text-secondary"
+                }`}>
+                  {linkMessage !== labels.form.access.invitationLink.error && (
+                    <Check className="w-4 h-4 text-primary" />
+                  )}
+                  {linkMessage}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Color */}
           <div>

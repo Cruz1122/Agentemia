@@ -94,33 +94,28 @@ export async function parseValidationErrors(
 /**
  * Parsea errores de negocio (400, 401, etc.) y determina si deben mapearse a un campo específico.
  * 
- * @param response - Respuesta HTTP con error de negocio
+ * @param data - Datos parseados de la respuesta JSON
  * @returns Objeto con el campo mapeado y su mensaje, o null si es un error general
  */
-export async function parseBusinessError(
-  response: Response
-): Promise<{ field: string; message: string } | null> {
-  try {
-    const data: BusinessErrorResponse = await response.json();
-    const detail = data.detail;
+function parseBusinessErrorFromData(
+  data: BusinessErrorResponse
+): { field: string; message: string } | null {
+  const detail = data.detail;
 
-    if (typeof detail === "string") {
-      // Errores comunes que deben mapearse a campos específicos
-      if (detail.toLowerCase().includes("email") && detail.toLowerCase().includes("registrado")) {
-        return { field: "email", message: detail };
-      }
-      if (detail.toLowerCase().includes("email") && detail.toLowerCase().includes("inválido")) {
-        return { field: "email", message: detail };
-      }
-      if (detail.toLowerCase().includes("contraseña") || detail.toLowerCase().includes("password")) {
-        return { field: "password", message: detail };
-      }
+  if (typeof detail === "string") {
+    // Errores comunes que deben mapearse a campos específicos
+    if (detail.toLowerCase().includes("email") && detail.toLowerCase().includes("registrado")) {
+      return { field: "email", message: detail };
     }
-
-    return null;
-  } catch {
-    return null;
+    if (detail.toLowerCase().includes("email") && detail.toLowerCase().includes("inválido")) {
+      return { field: "email", message: detail };
+    }
+    if (detail.toLowerCase().includes("contraseña") || detail.toLowerCase().includes("password")) {
+      return { field: "password", message: detail };
+    }
   }
+
+  return null;
 }
 
 /**
@@ -142,34 +137,71 @@ export async function parseServerErrors(response: Response): Promise<{
   }
 
   // Errores de negocio (400, 401, etc.)
-  if (status === 400 || status === 401) {
-    const businessError = await parseBusinessError(response);
-    if (businessError) {
-      return {
-        fieldErrors: { [businessError.field]: businessError.message },
-        generalError: null,
-      };
-    }
-    
-    // Si no se puede mapear a un campo, retornar como error general
+  if (status === 400 || status === 401 || status === 403 || status === 404) {
+    // Leer el JSON solo una vez
     try {
       const data: BusinessErrorResponse = await response.json();
+      const businessError = parseBusinessErrorFromData(data);
+      
+      if (businessError) {
+        return {
+          fieldErrors: { [businessError.field]: businessError.message },
+          generalError: null,
+        };
+      }
+      
+      // Si no se puede mapear a un campo, retornar como error general
+      // SIEMPRE usar el detail del servidor si está disponible
+      if (typeof data.detail === "string" && data.detail.trim()) {
+        return {
+          fieldErrors: {},
+          generalError: data.detail,
+        };
+      }
+      // Solo usar mensaje genérico si no hay detail
       return {
         fieldErrors: {},
-        generalError: typeof data.detail === "string" ? data.detail : "Error del servidor",
+        generalError: "Ocurrió un error. Por favor, intenta de nuevo.",
       };
     } catch {
+      // Si no se puede parsear la respuesta, generar mensaje amigable según el código
+      let friendlyMessage = "Ocurrió un error. Por favor, intenta de nuevo.";
+      if (status === 404) {
+        friendlyMessage = "No se encontró el recurso solicitado.";
+      } else if (status === 400) {
+        friendlyMessage = "La solicitud no es válida. Verifica los datos ingresados.";
+      } else if (status === 401) {
+        friendlyMessage = "No estás autenticado. Por favor, inicia sesión.";
+      } else if (status === 403) {
+        friendlyMessage = "No tienes permiso para realizar esta acción.";
+      } else if (status >= 500) {
+        friendlyMessage = "Error del servidor. Por favor, intenta más tarde.";
+      }
+      
       return {
         fieldErrors: {},
-        generalError: `Error ${status}: ${response.statusText}`,
+        generalError: friendlyMessage,
       };
     }
   }
 
-  // Otros errores
+  // Otros errores - generar mensajes amigables según el código
+  let friendlyMessage = "Ocurrió un error. Por favor, intenta de nuevo.";
+  if (status === 404) {
+    friendlyMessage = "No se encontró el recurso solicitado.";
+  } else if (status === 400) {
+    friendlyMessage = "La solicitud no es válida. Verifica los datos ingresados.";
+  } else if (status === 401) {
+    friendlyMessage = "No estás autenticado. Por favor, inicia sesión.";
+  } else if (status === 403) {
+    friendlyMessage = "No tienes permiso para realizar esta acción.";
+  } else if (status >= 500) {
+    friendlyMessage = "Error del servidor. Por favor, intenta más tarde.";
+  }
+  
   return {
     fieldErrors: {},
-    generalError: `Error ${status}: ${response.statusText}`,
+    generalError: friendlyMessage,
   };
 }
 

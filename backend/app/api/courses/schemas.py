@@ -20,6 +20,7 @@ class CourseResponse(BaseModel):
     visibility: Literal["public", "private"]
     created_by: str
     invitation_code: str | None = None
+    invitation_token: str | None = None
     color: str | None = None
     icon: str | None = None
     created_at: datetime
@@ -50,6 +51,7 @@ class CourseWithMembershipResponse(BaseModel):
     created_by: str
     created_by_name: str  # Nombre del creador/administrador
     invitation_code: str | None = None
+    invitation_token: str | None = None
     color: str | None = None
     icon: str | None = None
     created_at: datetime
@@ -121,3 +123,60 @@ class CourseCreateRequest(BaseModel):
         
         return v.lower()  # Normalizar a minúsculas
 
+
+class CourseJoinRequest(BaseModel):
+    """Request para unirse a un curso por código de invitación."""
+
+    code: str = Field(..., min_length=1, max_length=10)
+    
+    @field_validator("code")
+    @classmethod
+    def validate_code(cls, v: str) -> str:
+        """Normaliza el código de invitación al formato XXXX-XXXX."""
+        if not v or not v.strip():
+            raise ValueError("El código de invitación es requerido. Ingresa un código válido.")
+        
+        # Remover espacios y convertir a mayúsculas
+        normalized = v.replace(" ", "").replace("-", "").upper()
+        
+        # Validar que tenga exactamente 8 caracteres alfanuméricos
+        if len(normalized) != 8:
+            raise ValueError(
+                "El código de invitación debe tener exactamente 8 caracteres alfanuméricos (formato: XXXX-XXXX). Verifica que hayas ingresado el código completo."
+            )
+        
+        if not normalized.isalnum():
+            raise ValueError(
+                "El código de invitación solo puede contener letras y números. No se permiten caracteres especiales."
+            )
+        
+        # Formatear como XXXX-XXXX
+        return f"{normalized[:4]}-{normalized[4:]}"
+
+
+class CourseJoinResponse(BaseModel):
+    """Respuesta al unirse a un curso."""
+
+    course: CourseResponse
+    membership: CourseMembershipResponse
+    message: str = "Te has unido exitosamente al curso"
+
+
+class CourseInvitationLinkResponse(BaseModel):
+    """Respuesta con el enlace de invitación generado."""
+
+    invitation_link: str
+
+
+class CourseJoinByLinkRequest(BaseModel):
+    """Request para unirse a un curso por enlace de invitación."""
+
+    token: str = Field(..., min_length=1)
+
+
+class CourseInvitationInfoResponse(BaseModel):
+    """Respuesta con información básica del curso para mostrar antes de unirse."""
+
+    name: str
+    description: str
+    period: str

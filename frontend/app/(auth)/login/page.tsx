@@ -5,8 +5,9 @@
  * Author: @Cruz1122
  * Version: 0.1.0
  */
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { Suspense, useState } from "react";
 import { GraduationCap, Loader2, Mail } from "lucide-react";
 import { login, ApiError } from "@/lib/api/auth";
 import { authLabels } from "@/labels";
@@ -17,12 +18,13 @@ import { AGAuthCard } from "@/components/auth/AGAuthCard";
 import { AGFormField } from "@/components/auth/AGFormField";
 import { AGPasswordField } from "@/components/auth/AGPasswordField";
 import { AGCheckbox } from "@/components/auth/AGCheckbox";
-import { useState } from "react";
 import { useToast } from "@/hooks/useToast";
 import { getErrorMessage } from "@/utils/errorMessages";
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get("redirect");
   const [rememberMe, setRememberMe] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -44,7 +46,14 @@ export default function LoginPage() {
           password: values.password,
         });
         toast.success("Sesión iniciada correctamente");
-        router.push("/");
+        // Redirigir a la URL especificada o a home por defecto
+        if (redirectTo) {
+          // Si hay un redirect, añadir parámetro para indicar que venimos del login
+          const separator = redirectTo.includes("?") ? "&" : "?";
+          router.push(`${redirectTo}${separator}from=login`);
+        } else {
+          router.push("/");
+        }
       } catch (err) {
         // Manejar errores del servidor
         const errorMessage = getErrorMessage(err, authLabels.invalidCredentials);
@@ -161,5 +170,20 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex h-screen w-full flex-row overflow-hidden">
+        <AGBrandingPanel />
+        <div className="flex w-full lg:w-[45%] flex-col items-center justify-center p-8 md:p-14 bg-background-light dark:bg-background-dark">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </div>
+    }>
+      <LoginForm />
+    </Suspense>
   );
 }

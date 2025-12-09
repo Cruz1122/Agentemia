@@ -12,11 +12,16 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Integrado nuevo router de cursos en backend FastAPI para gestión avanzada de materias
 - Implementados índices de base de datos para cursos y membresías de cursos
 - Modelos y repositorios de cursos y membresías añadidos para mejorar el acceso a datos
+- Añadidos endpoints para unirse a cursos mediante código y enlace de invitación, con validación y manejo de errores.
+- Nuevos esquemas para solicitudes y respuestas de unión a cursos, incluyendo generación de enlaces de invitación.
+- Modelo de curso mejorado para soportar tokens de invitación y repositorios actualizados para búsquedas por código de invitación.
+- Componentes de frontend actualizados para incluir modales de unión a cursos y mejorar el feedback al usuario con mensajes de éxito y error.
 
 ### Changed - 2025-12-09
 - Frontend actualizado para soportar creación, listado y manejo de errores de materias con toasts para feedback al usuario
 - Mejorada la UI con estados de carga y mensajes de error para mejor experiencia de usuario
 - Refactorización del manejo de materias para alinearse con la estructura de datos del backend y validación de código/color de curso
+- Refactorización del código existente para integrar las nuevas funcionalidades y asegurar mejor experiencia de usuario.
 
 ### Added - 2025-12-08
 - Sistema completo de autenticación con JWT en cookies HttpOnly

@@ -17,13 +17,17 @@ import {
   Sparkles,
   Rocket,
   Settings,
-  LucideIcon
+  LucideIcon,
+  MoreVertical,
+  Edit
 } from "lucide-react";
 import { homeLabels } from "@/labels/home";
+import { useState, useRef, useEffect } from "react";
 
 interface SubjectCardProps {
   subject: Subject;
   onClick?: () => void;
+  onEdit?: (subject: Subject) => void;
 }
 
 const statusConfig: Record<
@@ -81,7 +85,10 @@ const courseIcons: Record<string, LucideIcon> = {
   "settings": Settings,
 };
 
-export function SubjectCard({ subject, onClick }: Readonly<SubjectCardProps>) {
+export function SubjectCard({ subject, onClick, onEdit }: Readonly<SubjectCardProps>) {
+  const [showMenu, setShowMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  
   // Mapear el status de membresía a status de UI
   const displayStatus: SubjectStatus = 
     subject.status === "active" ? "active" : "pending";
@@ -105,13 +112,57 @@ export function SubjectCard({ subject, onClick }: Readonly<SubjectCardProps>) {
   const iconBgColor = subject.color ? `${subject.color}20` : "bg-primary/10";
   const iconColor = subject.color || "#6366f1";
 
+  // Verificar si el usuario puede editar (admin o moderator)
+  const canEdit = subject.role === "admin" || subject.role === "moderator";
+
+  // Cerrar menú al hacer clic fuera
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setShowMenu(false);
+      }
+    };
+
+    if (showMenu) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showMenu]);
+
+  const handleEditClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setShowMenu(false);
+    if (onEdit) {
+      onEdit(subject);
+    }
+  };
+
+  const handleCardClick = () => {
+    if (onClick) {
+      onClick();
+    }
+  };
+
+  const handleCardKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      handleCardClick();
+    }
+  };
+
   return (
     <div
       className="group flex flex-col gap-5 rounded-xl bg-surface-dark p-5 border transition-all duration-300 hover:shadow-lg cursor-pointer min-h-[280px] relative overflow-hidden"
       style={{
         borderColor: subject.color ? `${subject.color}40` : undefined,
       }}
-      onClick={onClick}
+      onClick={handleCardClick}
+      onKeyDown={handleCardKeyDown}
+      role="button"
+      tabIndex={onClick ? 0 : -1}
       aria-label={`Materia ${subject.name}`}
     >
       {/* Accent bar superior con color personalizado */}
@@ -145,11 +196,38 @@ export function SubjectCard({ subject, onClick }: Readonly<SubjectCardProps>) {
             </div>
           </div>
         </div>
-        <span
-          className={`text-xs font-bold px-2.5 py-1 rounded-full border ${status.className} shrink-0`}
-        >
-          {status.label}
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <span
+            className={`text-xs font-bold px-2.5 py-1 rounded-full border ${status.className}`}
+          >
+            {status.label}
+          </span>
+          {canEdit && (
+            <div className="relative" ref={menuRef}>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowMenu(!showMenu);
+                }}
+                className="p-1.5 rounded-lg hover:bg-background-dark transition-colors"
+                aria-label="Opciones de la materia"
+              >
+                <MoreVertical className="w-4 h-4 text-text-secondary" />
+              </button>
+              {showMenu && (
+                <div className="absolute right-0 top-full mt-1 bg-surface-dark border border-border-dark rounded-lg shadow-lg z-10 min-w-[160px]">
+                  <button
+                    onClick={handleEditClick}
+                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-white hover:bg-background-dark transition-colors first:rounded-t-lg last:rounded-b-lg"
+                  >
+                    <Edit className="w-4 h-4" />
+                    Editar materia
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Info */}

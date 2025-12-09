@@ -21,6 +21,7 @@ class Course:
     visibility: Literal["public", "private"]
     created_by: str
     invitation_code: str | None = None
+    invitation_token: str | None = None
     color: str | None = None
     icon: str | None = None
     created_at: datetime | None = None
@@ -45,6 +46,7 @@ class Course:
             visibility=data.get("visibility", "private"),
             created_by=data["created_by"],
             invitation_code=data.get("invitation_code"),
+            invitation_token=data.get("invitation_token"),
             color=data.get("color"),
             icon=data.get("icon"),
             created_at=data.get("created_at"),
@@ -70,6 +72,8 @@ class Course:
         }
         if self.invitation_code is not None:
             data["invitation_code"] = self.invitation_code
+        if self.invitation_token is not None:
+            data["invitation_token"] = self.invitation_token
         if self.color is not None:
             data["color"] = self.color
         if self.icon is not None:
@@ -92,6 +96,7 @@ class Course:
         created_by: str,
         visibility: Literal["public", "private"] = "private",
         invitation_code: str | None = None,
+        invitation_token: str | None = None,
         color: str | None = None,
         icon: str | None = None,
     ) -> "Course":
@@ -121,6 +126,7 @@ class Course:
             visibility=visibility,
             created_by=created_by,
             invitation_code=invitation_code,
+            invitation_token=invitation_token,
             color=color,
             icon=icon,
             created_at=now,

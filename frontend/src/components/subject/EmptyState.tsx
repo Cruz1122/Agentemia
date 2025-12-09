@@ -5,10 +5,9 @@ import { homeLabels } from "@/labels/home";
 
 interface EmptyStateProps {
   onCreateClick?: () => void;
-  onJoinClick?: () => void;
 }
 
-export function EmptyState({ onCreateClick, onJoinClick }: EmptyStateProps) {
+export function EmptyState({ onCreateClick }: EmptyStateProps) {
   return (
     <div className="flex flex-col flex-1 items-center justify-center px-4 py-12 md:py-20 min-h-[400px]">
       <div className="flex flex-col items-center gap-8 max-w-[480px]">
@@ -32,19 +31,13 @@ export function EmptyState({ onCreateClick, onJoinClick }: EmptyStateProps) {
           </p>
         </div>
 
-        {/* Action Buttons */}
+        {/* Action Button */}
         <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto mt-2">
           <button
             onClick={onCreateClick}
             className="flex w-full sm:w-auto min-w-[160px] cursor-pointer items-center justify-center rounded-xl h-12 px-6 bg-primary hover:bg-primary-hover text-white text-sm font-bold leading-normal tracking-[0.015em] transition-all shadow-lg shadow-primary/30"
           >
             <span className="truncate">{homeLabels.emptyState.createButton}</span>
-          </button>
-          <button
-            onClick={onJoinClick}
-            className="flex w-full sm:w-auto min-w-[160px] cursor-pointer items-center justify-center rounded-xl h-12 px-6 bg-surface-dark hover:bg-[#3d354b] text-white text-sm font-bold leading-normal tracking-[0.015em] transition-all border border-border-dark hover:border-[#4a415a]"
-          >
-            <span className="truncate">{homeLabels.emptyState.joinButton}</span>
           </button>
         </div>
       </div>
