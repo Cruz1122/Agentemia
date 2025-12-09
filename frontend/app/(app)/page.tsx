@@ -16,19 +16,116 @@ import { getCourses, createCourse, CourseWithMembershipResponse } from "@/lib/ap
 import { useToast } from "@/hooks/useToast";
 import { getErrorMessage } from "@/utils/errorMessages";
 
-// Períodos académicos desde 2024 hasta 2028
-const academicPeriods: Period[] = [
-  { id: "2024-1", label: "2024-1", year: 2024, semester: 1 },
-  { id: "2024-2", label: "2024-2", year: 2024, semester: 2 },
-  { id: "2025-1", label: "2025-1", year: 2025, semester: 1 },
-  { id: "2025-2", label: "2025-2", year: 2025, semester: 2 },
-  { id: "2026-1", label: "2026-1", year: 2026, semester: 1 },
-  { id: "2026-2", label: "2026-2", year: 2026, semester: 2 },
-  { id: "2027-1", label: "2027-1", year: 2027, semester: 1 },
-  { id: "2027-2", label: "2027-2", year: 2027, semester: 2 },
-  { id: "2028-1", label: "2028-1", year: 2028, semester: 1 },
-  { id: "2028-2", label: "2028-2", year: 2028, semester: 2 },
-];
+/**
+ * Parsea un string de período (formato "YYYY-S" o "YYYY-S") y lo convierte a Period
+ */
+function parsePeriod(periodString: string): Period | null {
+  // Formato esperado: "YYYY-S" (ej: "2024-1", "2025-2")
+  const match = /^(\d{4})-(\d+)$/.exec(periodString);
+  if (!match) {
+    return null;
+  }
+  
+  const year = Number.parseInt(match[1], 10);
+  const semester = Number.parseInt(match[2], 10);
+  
+  if (Number.isNaN(year) || Number.isNaN(semester) || semester < 1 || semester > 2) {
+    return null;
+  }
+  
+  return {
+    id: periodString,
+    label: periodString,
+    year,
+    semester,
+  };
+}
+
+/**
+ * Genera períodos del año actual (dos semestres)
+ */
+function getCurrentYearPeriods(): Period[] {
+  const currentYear = new Date().getFullYear();
+  return [
+    { id: `${currentYear}-1`, label: `${currentYear}-1`, year: currentYear, semester: 1 },
+    { id: `${currentYear}-2`, label: `${currentYear}-2`, year: currentYear, semester: 2 },
+  ];
+}
+
+/**
+ * Genera períodos para el modal (incluye períodos de cursos existentes + períodos futuros)
+ */
+function generatePeriodsForModal(courses: Subject[]): Period[] {
+  const currentYear = new Date().getFullYear();
+  const periodsSet = new Set<string>();
+  
+  // Agregar períodos de los cursos existentes
+  courses.forEach((course) => {
+    if (course.period) {
+      periodsSet.add(course.period);
+    }
+  });
+  
+  // Agregar períodos del año actual y los siguientes 2 años
+  for (let year = currentYear; year <= currentYear + 2; year++) {
+    periodsSet.add(`${year}-1`);
+    periodsSet.add(`${year}-2`);
+  }
+  
+  // Convertir a Period[] y ordenar por año y semestre (más reciente primero)
+  const periods: Period[] = [];
+  periodsSet.forEach((periodString) => {
+    const period = parsePeriod(periodString);
+    if (period) {
+      periods.push(period);
+    }
+  });
+  
+  // Ordenar ascendente por año y semestre
+  periods.sort((a, b) => {
+    const yearDiff = a.year - b.year;
+    if (yearDiff !== 0) return yearDiff;
+    return (a.semester ?? 0) - (b.semester ?? 0);
+  });
+  
+  return periods;
+}
+
+/**
+ * Extrae períodos únicos de los cursos y los convierte a Period[]
+ * Si no hay cursos, retorna los períodos del año actual
+ */
+function extractPeriodsFromCourses(courses: Subject[]): Period[] {
+  if (courses.length === 0) {
+    return getCurrentYearPeriods();
+  }
+  
+  // Extraer períodos únicos de los cursos
+  const uniquePeriods = new Set<string>();
+  courses.forEach((course) => {
+    if (course.period) {
+      uniquePeriods.add(course.period);
+    }
+  });
+  
+  // Convertir a Period[] y ordenar por año y semestre (más reciente primero)
+  const periods: Period[] = [];
+  uniquePeriods.forEach((periodString) => {
+    const period = parsePeriod(periodString);
+    if (period) {
+      periods.push(period);
+    }
+  });
+  
+  // Ordenar ascendente por año y semestre
+  periods.sort((a, b) => {
+    const yearDiff = a.year - b.year;
+    if (yearDiff !== 0) return yearDiff;
+    return (a.semester ?? 0) - (b.semester ?? 0);
+  });
+  
+  return periods;
+}
 
 /**
  * Convierte la respuesta del backend a Subject para el frontend
@@ -64,7 +161,6 @@ function mapCourseToSubject(course: CourseWithMembershipResponse): Subject {
 
 export default function Home() {
   const router = useRouter();
-  const [selectedPeriodId, setSelectedPeriodId] = useState(academicPeriods[0]?.id || "");
   const [searchQuery, setSearchQuery] = useState("");
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -75,6 +171,19 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
 
+  // Generar períodos disponibles para el filtro (solo períodos de cursos existentes o año actual)
+  const academicPeriods = useMemo(() => {
+    return extractPeriodsFromCourses(subjects);
+  }, [subjects]);
+
+  // Generar períodos para el modal (incluye períodos futuros para crear nuevos cursos)
+  const modalPeriods = useMemo(() => {
+    return generatePeriodsForModal(subjects);
+  }, [subjects]);
+
+  // Estado para el período seleccionado, inicializado con el primer período disponible
+  const [selectedPeriodId, setSelectedPeriodId] = useState<string>("");
+
   // Función para cargar cursos
   const loadCourses = async () => {
     try {
@@ -83,12 +192,6 @@ export default function Home() {
       const courses = await getCourses();
       const mappedSubjects = courses.map(mapCourseToSubject);
       setSubjects(mappedSubjects);
-      
-      // Si hay cursos y no hay período seleccionado, seleccionar el primero
-      if (mappedSubjects.length > 0 && !selectedPeriodId) {
-        const firstPeriod = mappedSubjects[0].period;
-        setSelectedPeriodId(firstPeriod);
-      }
     } catch (err) {
       console.error("Error al cargar cursos:", err);
       const errorMessage = getErrorMessage(err, "No se pudieron cargar los cursos. Por favor, intenta de nuevo.");
@@ -98,6 +201,21 @@ export default function Home() {
       setLoading(false);
     }
   };
+
+  // Actualizar período seleccionado cuando cambian los períodos disponibles
+  useEffect(() => {
+    if (academicPeriods.length > 0 && !selectedPeriodId) {
+      // Seleccionar el primer período disponible (más reciente)
+      setSelectedPeriodId(academicPeriods[0].id);
+    } else if (academicPeriods.length > 0 && selectedPeriodId) {
+      // Verificar que el período seleccionado aún existe en la lista
+      const periodExists = academicPeriods.some((p) => p.id === selectedPeriodId);
+      if (!periodExists) {
+        // Si el período ya no existe, seleccionar el primero disponible
+        setSelectedPeriodId(academicPeriods[0].id);
+      }
+    }
+  }, [academicPeriods, selectedPeriodId]);
 
   // Cargar cursos del usuario al montar el componente
   useEffect(() => {
@@ -349,7 +467,7 @@ export default function Home() {
         onSubmit={handleModalSubmit}
         mode={modalMode}
         initialData={editingSubject}
-        periods={academicPeriods}
+        periods={modalPeriods}
       />
 
       {/* Modal de unirse con código */}
