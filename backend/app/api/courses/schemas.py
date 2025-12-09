@@ -180,3 +180,22 @@ class CourseInvitationInfoResponse(BaseModel):
     name: str
     description: str
     period: str
+
+
+class CourseMemberCounts(BaseModel):
+    """Conteo de miembros por rol en un curso."""
+
+    admin: int = 0
+    moderator: int = 0
+    user: int = 0
+
+
+class CourseSummaryResponse(BaseModel):
+    """Respuesta con resumen de un curso para la vista de detalle."""
+
+    name: str
+    description: str
+    period: str
+    visibility: Literal["public", "private"]
+    user_role: Literal["user", "moderator", "admin"]
+    member_counts: CourseMemberCounts | None = None

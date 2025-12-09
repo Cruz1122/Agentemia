@@ -121,6 +121,43 @@ export async function getCourse(courseId: string): Promise<CourseResponse> {
   return response.json();
 }
 
+export interface CourseMemberCounts {
+  admin: number;
+  moderator: number;
+  user: number;
+}
+
+export interface CourseSummaryResponse {
+  name: string;
+  description: string;
+  period: string;
+  visibility: "public" | "private";
+  user_role: "user" | "moderator" | "admin";
+  member_counts: CourseMemberCounts | null;
+}
+
+/**
+ * Obtiene un resumen de una materia con información básica y rol del usuario.
+ */
+export async function getCourseSummary(courseId: string): Promise<CourseSummaryResponse> {
+  const response = await fetch(`${API_BASE_URL}/courses/${courseId}/summary`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    const { fieldErrors, generalError } = await parseServerErrors(response);
+    const errorMessage = generalError || "Error al obtener el resumen de la materia";
+    const error = new ApiError(errorMessage, fieldErrors, response.status);
+    throw error;
+  }
+
+  return response.json();
+}
+
 /**
  * Crea una nueva materia.
  */

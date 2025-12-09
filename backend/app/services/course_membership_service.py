@@ -130,6 +130,27 @@ def get_course_members(course_id: str) -> list[CourseMembership]:
     return course_membership_repository.get_by_course_id(course_id)
 
 
+def get_member_counts_by_role(course_id: str) -> dict[str, int]:
+    """Obtiene el conteo de miembros activos por rol en un curso.
+
+    Args:
+        course_id: ID del curso.
+
+    Returns:
+        Diccionario con conteo de miembros por rol: {"admin": 1, "moderator": 2, "user": 10}
+    """
+    members = get_course_members(course_id)
+    # Filtrar solo miembros activos
+    active_members = [m for m in members if m.status == "active"]
+    
+    counts = {"admin": 0, "moderator": 0, "user": 0}
+    for member in active_members:
+        if member.role in counts:
+            counts[member.role] += 1
+    
+    return counts
+
+
 def join_course_by_code(user_id: str, code: str) -> CourseMembership:
     """Permite a un usuario unirse a un curso usando su código de invitación.
 

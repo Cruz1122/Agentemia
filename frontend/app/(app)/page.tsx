@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { SearchBar } from "@/components/common/SearchBar";
 import { PeriodFilter } from "@/components/common/PeriodFilter";
 import { SubjectCard } from "@/components/subject/SubjectCard";
@@ -62,6 +63,7 @@ function mapCourseToSubject(course: CourseWithMembershipResponse): Subject {
 }
 
 export default function Home() {
+  const router = useRouter();
   const [selectedPeriodId, setSelectedPeriodId] = useState(academicPeriods[0]?.id || "");
   const [searchQuery, setSearchQuery] = useState("");
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -211,8 +213,7 @@ export default function Home() {
   };
 
   const handleSubjectClick = (subjectId: string) => {
-    // TODO: Navegar a página de detalle del subject
-    console.log("Click en subject:", subjectId);
+    router.push(`/courses/${subjectId}`);
   };
 
   // Mostrar loading spinner

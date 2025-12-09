@@ -7,6 +7,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from app.api.auth.deps import get_current_user
 from app.models.user import User
+from app.models.course_membership import CourseMembership
 from app.api.courses.schemas import (
     CourseResponse,
     CourseWithMembershipResponse,
@@ -17,8 +18,10 @@ from app.api.courses.schemas import (
     CourseInvitationLinkResponse,
     CourseJoinByLinkRequest,
     CourseInvitationInfoResponse,
+    CourseSummaryResponse,
+    CourseMemberCounts,
 )
-from app.api.courses.deps import require_course_role
+from app.api.courses.deps import require_course_role, get_course_membership
 from app.services import course_service
 from app.services import course_membership_service
 from app.repositories import course_repository
@@ -90,6 +93,51 @@ async def get_invitation_info(token: str) -> CourseInvitationInfoResponse:
         name=course.name,
         description=course.description,
         period=course.period,
+    )
+
+
+@router.get("/{course_id}/summary", response_model=CourseSummaryResponse)
+async def get_course_summary(
+    course_id: str,
+    membership: Annotated[CourseMembership, Depends(get_course_membership)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> CourseSummaryResponse:
+    """Obtiene un resumen de una materia con información básica y rol del usuario.
+
+    Args:
+        course_id: ID del curso.
+        membership: Membresía del usuario en el curso (validada por dependencia).
+        current_user: Usuario autenticado.
+
+    Returns:
+        Resumen del curso con datos básicos, rol del usuario y conteo de miembros.
+
+    Raises:
+        HTTPException: Si el curso no existe o el usuario no tiene acceso.
+    """
+    # Obtener el curso
+    course = course_service.get_course_by_id(course_id)
+    if not course:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Curso no encontrado",
+        )
+    
+    # Obtener conteo de miembros por rol (opcional)
+    member_counts_dict = course_membership_service.get_member_counts_by_role(course_id)
+    member_counts = CourseMemberCounts(
+        admin=member_counts_dict.get("admin", 0),
+        moderator=member_counts_dict.get("moderator", 0),
+        user=member_counts_dict.get("user", 0),
+    )
+    
+    return CourseSummaryResponse(
+        name=course.name,
+        description=course.description,
+        period=course.period,
+        visibility=course.visibility,
+        user_role=membership.role,
+        member_counts=member_counts,
     )
 
 
