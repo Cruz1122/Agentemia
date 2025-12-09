@@ -31,6 +31,11 @@ export const homeLabels = {
     listener: "Oyente",
     assistant: "Ayudante",
   },
+  membershipRoles: {
+    user: "Miembro",
+    moderator: "Moderador",
+    admin: "Administrador",
+  },
   events: {
     exam: "Próximo evento",
     assignment: "Entrega",

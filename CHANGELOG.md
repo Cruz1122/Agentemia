@@ -7,6 +7,17 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added - 2025-12-09
+- Nuevos scripts para build y lint del frontend en package.json
+- Integrado nuevo router de cursos en backend FastAPI para gestión avanzada de materias
+- Implementados índices de base de datos para cursos y membresías de cursos
+- Modelos y repositorios de cursos y membresías añadidos para mejorar el acceso a datos
+
+### Changed - 2025-12-09
+- Frontend actualizado para soportar creación, listado y manejo de errores de materias con toasts para feedback al usuario
+- Mejorada la UI con estados de carga y mensajes de error para mejor experiencia de usuario
+- Refactorización del manejo de materias para alinearse con la estructura de datos del backend y validación de código/color de curso
+
 ### Added - 2025-12-08
 - Sistema completo de autenticación con JWT en cookies HttpOnly
 - Nuevas dependencias: lucide-react y zod para mejorar componentes UI y validación
@@ -32,6 +43,8 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   - Integrate home labels for improved localization across components
     - Added homeLabels to the project for consistent text across the Home, AddSubjectCard, EmptyState, and SubjectCard components
     - Updated placeholder texts, titles, and button labels to utilize the new localization structure, enhancing the user experience and maintainability
+- Convenciones del proyecto documentadas en `docs/conventions.md`.
+- Carpeta base de labels en `frontend/src/labels` con uso en `frontend/app/page.tsx`.
 
 ### Changed - 2025-12-08
 - CORS configurado en el backend FastAPI para permitir solicitudes desde orígenes permitidos
@@ -41,10 +54,6 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Removed - 2025-12-08
 - Eliminado el documento obsoleto del plan de implementación de autenticación
-
-### Added - 2025-12-08
-- Convenciones del proyecto documentadas en `docs/conventions.md`.
-- Carpeta base de labels en `frontend/src/labels` con uso en `frontend/app/page.tsx`.
 
 ### Added - 2025-12-07
 - Estructura inicial del monorepo

@@ -10,11 +10,8 @@ interface SearchBarProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "ty
 export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
   ({ placeholder = "Buscar...", className = "", value, ...props }, ref) => {
     const [isFocused, setIsFocused] = useState(false);
-    const [hasValue, setHasValue] = useState(false);
-
-    useEffect(() => {
-      setHasValue(!!value && String(value).length > 0);
-    }, [value]);
+    // Calcular hasValue directamente sin estado
+    const hasValue = !!value && String(value).length > 0;
 
     return (
       <div className={`relative flex-1 ${className}`}>

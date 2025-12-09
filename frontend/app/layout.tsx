@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, JetBrains_Mono } from "next/font/google";
 import "../src/styles/globals.css";
+import { ToastProviderWrapper } from "@/components/common/ToastProviderWrapper";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -27,7 +28,9 @@ export default function RootLayout({
   return (
     <html lang="es" className={`dark ${dmSans.variable} ${jetbrainsMono.variable}`}>
       <body className="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-sans antialiased">
-        {children}
+        <ToastProviderWrapper>
+          {children}
+        </ToastProviderWrapper>
       </body>
     </html>
   );

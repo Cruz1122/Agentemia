@@ -34,7 +34,11 @@ const navItems: NavItem[] = [
 ];
 
 export function Sidebar() {
-  const { isOpen, isCollapsed, toggle, toggleCollapse } = useContext(SidebarContext);
+  const sidebarContext = useContext(SidebarContext);
+  if (!sidebarContext) {
+    throw new Error("Sidebar must be used within SidebarProvider");
+  }
+  const { isOpen, isCollapsed, toggle, toggleCollapse } = sidebarContext;
   const pathname = usePathname();
   const context = useContext(UserContext);
   const user = context?.user;

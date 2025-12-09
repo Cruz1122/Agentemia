@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.auth.router import router as auth_router
+from app.api.courses.router import router as courses_router
 from app.core.database import init_indexes
 
 
@@ -33,6 +34,7 @@ def create_app() -> FastAPI:
 
     # Routers por dominio
     app.include_router(auth_router, prefix="/auth", tags=["auth"])
+    app.include_router(courses_router, prefix="/courses", tags=["courses"])
 
     @app.get("/health")
     async def health() -> dict:

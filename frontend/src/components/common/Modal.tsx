@@ -57,10 +57,24 @@ export function Modal({
     return () => document.removeEventListener("keydown", handleEscape);
   }, [isOpen, onClose]);
 
-  // Cerrar al hacer clic fuera
-  const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
+  // Cerrar al hacer clic fuera (solo si no se está arrastrando)
+  const mouseDownRef = useRef<{ x: number; y: number } | null>(null);
+  
+  const handleOverlayMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) {
-      onClose();
+      mouseDownRef.current = { x: e.clientX, y: e.clientY };
+    }
+  };
+  
+  const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.target === e.currentTarget && mouseDownRef.current) {
+      const { x, y } = mouseDownRef.current;
+      // Solo cerrar si el mouse no se movió mucho (menos de 5px)
+      const moved = Math.abs(e.clientX - x) > 5 || Math.abs(e.clientY - y) > 5;
+      if (!moved) {
+        onClose();
+      }
+      mouseDownRef.current = null;
     }
   };
 
@@ -69,6 +83,7 @@ export function Modal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      onMouseDown={handleOverlayMouseDown}
       onClick={handleOverlayClick}
     >
       {/* Overlay */}

@@ -4,6 +4,8 @@
  * Author: @Cruz1122
  * Version: 0.1.0
  */
+import { useState } from "react";
+
 interface AGCheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "type"> {
   label: string | React.ReactNode;
   id?: string;
@@ -17,7 +19,12 @@ export function AGCheckbox({
   className = "",
   ...props
 }: AGCheckboxProps) {
-  const checkboxId = id || name || `checkbox-${Math.random().toString(36).substr(2, 9)}`;
+  // Generar ID una sola vez usando lazy initialization
+  const [checkboxId] = useState(() => {
+    if (id) return id;
+    if (name) return name;
+    return `checkbox-${Math.random().toString(36).substring(2, 11)}`;
+  });
 
   return (
     <div className="flex items-start pt-2">

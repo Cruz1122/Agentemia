@@ -1,115 +1,103 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { SearchBar } from "@/components/common/SearchBar";
 import { PeriodFilter } from "@/components/common/PeriodFilter";
-import { IconButton } from "@/components/common/IconButton";
 import { SubjectCard } from "@/components/subject/SubjectCard";
 import { AddSubjectCard } from "@/components/subject/AddSubjectCard";
 import { EmptyState } from "@/components/subject/EmptyState";
 import { SubjectModal } from "@/components/subject/SubjectModal";
 import { Subject, Period, SubjectFormData } from "@/types/subject";
-import { Plus, Filter, ArrowUpDown } from "lucide-react";
+import { Plus, Loader2 } from "lucide-react";
 import { homeLabels } from "@/labels/home";
+import { getCourses, createCourse, CourseWithMembershipResponse } from "@/lib/api/courses";
+import { useToast } from "@/hooks/useToast";
+import { getErrorMessage } from "@/utils/errorMessages";
 
-// Mock data - será reemplazado por datos de API
-const mockPeriods: Period[] = [
-  { id: "1", label: "2023 - Semestre 2", year: 2023, semester: 2 },
-  { id: "2", label: "2023 - Semestre 1", year: 2023, semester: 1 },
-  { id: "3", label: "2022 - Anual", year: 2022, isAnnual: true },
+// Períodos académicos desde 2024 hasta 2028
+const academicPeriods: Period[] = [
+  { id: "2024-1", label: "2024-1", year: 2024, semester: 1 },
+  { id: "2024-2", label: "2024-2", year: 2024, semester: 2 },
+  { id: "2025-1", label: "2025-1", year: 2025, semester: 1 },
+  { id: "2025-2", label: "2025-2", year: 2025, semester: 2 },
+  { id: "2026-1", label: "2026-1", year: 2026, semester: 1 },
+  { id: "2026-2", label: "2026-2", year: 2026, semester: 2 },
+  { id: "2027-1", label: "2027-1", year: 2027, semester: 1 },
+  { id: "2027-2", label: "2027-2", year: 2027, semester: 2 },
+  { id: "2028-1", label: "2028-1", year: 2028, semester: 1 },
+  { id: "2028-2", label: "2028-2", year: 2028, semester: 2 },
 ];
 
-const mockSubjects: Subject[] = [
-  {
-    id: "1",
-    name: "Cálculo Diferencial",
-    code: "MAT-201",
-    role: "student",
-    status: "active",
-    professor: "Prof. Marco Díaz",
-    progress: 75,
-    periodId: "1",
-    isPublic: false,
-    nextEvent: {
-      type: "exam",
-      title: "Parcial #2",
-      date: "Mañana",
-      time: "10:00 AM",
-    },
-  },
-  {
-    id: "2",
-    name: "Historia del Arte",
-    code: "ART-105",
-    role: "listener",
-    status: "pending",
-    professor: "Dra. Elena Ruiz",
-    progress: 32,
-    periodId: "1",
-    isPublic: true,
-    nextEvent: {
-      type: "assignment",
-      title: "Ensayo Final",
-      date: "15 Nov",
-    },
-  },
-  {
-    id: "3",
-    name: "Programación Web",
-    code: "CIS-302",
-    role: "student",
-    status: "active",
-    professor: "Ing. Carlos Méndez",
-    progress: 88,
-    periodId: "1",
-    isPublic: false,
-    nextEvent: {
-      type: "lab",
-      title: "Proyecto React",
-      date: "Jueves",
-    },
-  },
-  {
-    id: "4",
-    name: "Física Mecánica",
-    code: "FIS-101",
-    role: "assistant",
-    status: "delayed",
-    professor: "Dr. Albert Rivera",
-    progress: 15,
-    periodId: "1",
-    isPublic: false,
-    nextEvent: {
-      type: "warning",
-      title: "Revisión notas",
-      date: "Hoy",
-    },
-  },
-  {
-    id: "5",
-    name: "Inglés Técnico",
-    code: "ING-400",
-    role: "student",
-    status: "active",
-    professor: "Lic. Sarah Connor",
-    progress: 60,
-    periodId: "1",
-    isPublic: true,
-    nextEvent: {
-      type: "oral",
-      title: "Presentación",
-      date: "Martes",
-    },
-  },
-];
+/**
+ * Convierte la respuesta del backend a Subject para el frontend
+ */
+function mapCourseToSubject(course: CourseWithMembershipResponse): Subject {
+  return {
+    // Campos del backend
+    id: course.id,
+    code: course.code,
+    name: course.name,
+    description: course.description,
+    period: course.period,
+    visibility: course.visibility,
+    created_by: course.created_by,
+    invitation_code: course.invitation_code,
+    color: course.color,
+    icon: course.icon,
+    created_at: course.created_at,
+    updated_at: course.updated_at,
+    role: course.role,
+    status: course.status,
+    // Campos legacy para compatibilidad
+    periodId: course.period,
+    isPublic: course.visibility === "public",
+    invitationCode: course.invitation_code || undefined,
+    // Campos calculados para la UI
+    professor: course.created_by_name, // Nombre del administrador/creador
+    progress: 0, // TODO: Calcular progreso real
+    nextEvent: undefined, // TODO: Obtener próximo evento del backend
+  };
+}
 
 export default function Home() {
-  const [selectedPeriodId, setSelectedPeriodId] = useState(mockPeriods[0]?.id || "");
+  const [selectedPeriodId, setSelectedPeriodId] = useState(academicPeriods[0]?.id || "");
   const [searchQuery, setSearchQuery] = useState("");
-  const [subjects] = useState<Subject[]>(mockSubjects); // En producción vendrá de API
+  const [subjects, setSubjects] = useState<Subject[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<"create" | "edit">("create");
   const [editingSubject, setEditingSubject] = useState<Subject | undefined>();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
+
+  // Cargar materias del usuario al montar el componente
+  useEffect(() => {
+    async function loadCourses() {
+      try {
+        setLoading(true);
+        setError(null);
+        const courses = await getCourses();
+        const mappedSubjects = courses.map(mapCourseToSubject);
+        setSubjects(mappedSubjects);
+        
+        // Si hay materias y no hay período seleccionado, seleccionar el primero
+        if (mappedSubjects.length > 0 && !selectedPeriodId) {
+          const firstPeriod = mappedSubjects[0].period;
+          setSelectedPeriodId(firstPeriod);
+        }
+      } catch (err) {
+        console.error("Error al cargar materias:", err);
+        const errorMessage = getErrorMessage(err, "No se pudieron cargar las materias. Por favor, intenta de nuevo.");
+        setError(errorMessage);
+        toast.error(errorMessage);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadCourses();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Solo ejecutar al montar
 
   // Filtrar subjects por período y búsqueda
   const filteredSubjects = useMemo(() => {
@@ -121,7 +109,7 @@ export default function Home() {
         (subject) =>
           subject.name.toLowerCase().includes(query) ||
           subject.code.toLowerCase().includes(query) ||
-          subject.professor.toLowerCase().includes(query)
+          (subject.professor && subject.professor.toLowerCase().includes(query))
       );
     }
 
@@ -145,12 +133,63 @@ export default function Home() {
     setEditingSubject(undefined);
   };
 
-  const handleModalSubmit = (data: SubjectFormData) => {
-    // TODO: Llamar a API para crear/editar materia
-    console.log("Submit materia:", data);
-    // Por ahora, solo cerrar el modal
-    setIsModalOpen(false);
-    setEditingSubject(undefined);
+  const handleModalSubmit = async (data: SubjectFormData) => {
+    try {
+      if (modalMode === "create") {
+        // Crear nueva materia
+        const courseData = {
+          code: data.code,
+          name: data.name,
+          description: data.description || "",
+          period: data.periodId,
+          visibility: data.isPublic ? "public" as const : "private" as const,
+          invitation_code: data.invitationCode || null,
+          color: data.color || null,
+          icon: data.icon || null,
+        };
+        
+        await createCourse(courseData);
+        
+        // Mostrar toast de éxito
+        toast.success(`Materia "${data.name}" creada exitosamente`);
+        
+        // Cerrar modal primero
+        setIsModalOpen(false);
+        setEditingSubject(undefined);
+        
+        // Recargar la lista de materias inmediatamente
+        setLoading(true);
+        try {
+          const courses = await getCourses();
+          const mappedSubjects = courses.map(mapCourseToSubject);
+          setSubjects(mappedSubjects);
+          
+          // Cambiar al período de la materia recién creada
+          setSelectedPeriodId(data.periodId);
+        } catch (loadError) {
+          console.error("Error al recargar materias:", loadError);
+          toast.warning("Materia creada pero no se pudo recargar la lista");
+          setError("Materia creada pero no se pudo recargar la lista");
+        } finally {
+          setLoading(false);
+        }
+      } else {
+        // TODO: Implementar edición de materia
+        console.log("Editar materia:", data);
+        setIsModalOpen(false);
+        setEditingSubject(undefined);
+      }
+    } catch (err) {
+      console.error("Error al guardar materia:", err);
+      
+      // Extraer mensaje de error usando el helper
+      const errorMessage = getErrorMessage(err, "Error al crear la materia. Por favor, intenta de nuevo.");
+      
+      // Mostrar toast de error
+      toast.error(errorMessage);
+      setError(errorMessage);
+      // No cerrar el modal si hay error para que el usuario pueda corregir
+    }
   };
 
   const handleJoinSubject = () => {
@@ -163,9 +202,48 @@ export default function Home() {
     console.log("Click en subject:", subjectId);
   };
 
+  // Mostrar loading spinner
+  if (loading) {
+    return (
+      <div className="h-screen flex flex-col overflow-hidden">
+        <main className="flex-1 flex items-center justify-center">
+          <div className="flex flex-col items-center gap-4">
+            <Loader2 className="w-12 h-12 animate-spin text-primary" />
+            <p className="text-slate-600 dark:text-slate-400">Cargando materias...</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // Mostrar error
+  if (error) {
+    return (
+      <div className="h-screen flex flex-col overflow-hidden">
+        <main className="flex-1 flex items-center justify-center">
+          <div className="flex flex-col items-center gap-4 max-w-md text-center">
+            <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/20 flex items-center justify-center">
+              <span className="text-3xl">⚠️</span>
+            </div>
+            <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
+              Error al cargar materias
+            </h2>
+            <p className="text-slate-600 dark:text-slate-400">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-4 px-6 py-2 bg-primary hover:bg-primary-hover text-white rounded-lg transition-colors"
+            >
+              Reintentar
+            </button>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="h-screen flex flex-col overflow-hidden">
-      <main className="flex-1 flex justify-center w-full px-4 py-6 lg:px-20 overflow-y-auto">
+      <main className="flex-1 flex justify-center w-full px-4 pt-16 lg:pt-6 py-6 lg:px-20 overflow-y-auto">
         <div className="w-full max-w-7xl flex flex-col gap-6 h-full">
           {/* Controls Bar */}
           <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between flex-shrink-0">
@@ -173,7 +251,7 @@ export default function Home() {
               <div className="flex flex-1 flex-col md:flex-row gap-4">
                 {/* Period Selector */}
                 <PeriodFilter
-                  periods={mockPeriods}
+                  periods={academicPeriods}
                   selectedPeriodId={selectedPeriodId}
                   onPeriodChange={setSelectedPeriodId}
                 />
@@ -190,8 +268,6 @@ export default function Home() {
 
               {/* Action Buttons */}
               <div className="flex items-center gap-2">
-                <IconButton icon={Filter} variant="ghost" className="md:hidden" />
-                <IconButton icon={ArrowUpDown} variant="ghost" className="md:hidden" />
                 <button
                   onClick={handleCreateSubject}
                   className="flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white font-medium rounded-lg text-sm px-5 py-3 transition-colors shadow-lg shadow-primary/20"
@@ -206,6 +282,15 @@ export default function Home() {
           <div className="flex-1 overflow-y-auto">
             {filteredSubjects.length === 0 && searchQuery === "" ? (
               <EmptyState onCreateClick={handleCreateSubject} onJoinClick={handleJoinSubject} />
+            ) : filteredSubjects.length === 0 && searchQuery !== "" ? (
+              <div className="flex flex-col items-center justify-center h-64 text-center">
+                <p className="text-slate-600 dark:text-slate-400 text-lg">
+                  No se encontraron materias que coincidan con tu búsqueda
+                </p>
+                <p className="text-slate-500 dark:text-slate-500 text-sm mt-2">
+                  Intenta con otros términos de búsqueda
+                </p>
+              </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredSubjects.map((subject, index) => (
@@ -243,7 +328,7 @@ export default function Home() {
         onSubmit={handleModalSubmit}
         mode={modalMode}
         initialData={editingSubject}
-        periods={mockPeriods}
+        periods={academicPeriods}
       />
     </div>
   );

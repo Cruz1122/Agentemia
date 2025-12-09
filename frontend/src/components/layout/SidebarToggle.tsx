@@ -5,7 +5,11 @@ import { Menu } from "lucide-react";
 import { SidebarContext } from "./SidebarContext";
 
 export function SidebarToggle() {
-  const { toggle } = useContext(SidebarContext);
+  const sidebarContext = useContext(SidebarContext);
+  if (!sidebarContext) {
+    throw new Error("SidebarToggle must be used within SidebarProvider");
+  }
+  const { toggle } = sidebarContext;
 
   return (
     <button

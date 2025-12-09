@@ -18,12 +18,15 @@ import { AGFormField } from "@/components/auth/AGFormField";
 import { AGPasswordField } from "@/components/auth/AGPasswordField";
 import { AGCheckbox } from "@/components/auth/AGCheckbox";
 import { useState } from "react";
+import { useToast } from "@/hooks/useToast";
+import { getErrorMessage } from "@/utils/errorMessages";
 
 export default function LoginPage() {
   const router = useRouter();
   const [rememberMe, setRememberMe] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const toast = useToast();
 
   // Hook de validación del formulario
   const form = useFormValidation({
@@ -40,9 +43,12 @@ export default function LoginPage() {
           email: values.email,
           password: values.password,
         });
+        toast.success("Sesión iniciada correctamente");
         router.push("/");
       } catch (err) {
         // Manejar errores del servidor
+        const errorMessage = getErrorMessage(err, authLabels.invalidCredentials);
+        
         if (err instanceof ApiError) {
           if (err.fieldErrors && Object.keys(err.fieldErrors).length > 0) {
             // Mapear errores del servidor a los campos correspondientes
@@ -52,9 +58,14 @@ export default function LoginPage() {
             setFormError(err.generalError);
           }
         } else {
-          const errorMessage = err instanceof Error ? err.message : authLabels.invalidCredentials;
           setFormError(errorMessage);
         }
+        
+        // Mostrar toast de error solo si no hay errores de campo específicos
+        if (!(err instanceof ApiError && err.fieldErrors && Object.keys(err.fieldErrors).length > 0)) {
+          toast.error(errorMessage);
+        }
+        
         throw err; // Re-lanzar para que el hook maneje el estado de isSubmitting
       } finally {
         setIsLoading(false);

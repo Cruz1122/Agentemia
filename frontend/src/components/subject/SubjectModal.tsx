@@ -5,6 +5,7 @@ import {
   BookOpen,
   Calculator,
   Check,
+  ChevronDown,
   Cpu,
   FlaskConical,
   Globe2,
@@ -88,6 +89,7 @@ export function SubjectModal({
   const [customColor, setCustomColor] = useState("#6366f1");
   const [isGeneratingCode, setIsGeneratingCode] = useState(false);
   const [codeMessage, setCodeMessage] = useState<string | null>(null);
+  const [colorError, setColorError] = useState<string | null>(null);
 
   // Inicializar con datos existentes en modo edición
   useEffect(() => {
@@ -148,15 +150,58 @@ export function SubjectModal({
     return data?.isUnique ?? true;
   };
 
+  // Validación de color hexadecimal
+  const validateHexColor = (color: string): boolean => {
+    const hexPattern = /^#[0-9A-Fa-f]{6}$/;
+    return hexPattern.test(color);
+  };
+
+  // Formatear código automáticamente como XXX-XXX
+  const formatCode = (value: string): string => {
+    // Remover espacios y guiones existentes, convertir a mayúsculas
+    const cleaned = value.replaceAll(/[\s-]/g, "").toUpperCase();
+    
+    // Limitar a 6 caracteres
+    const limited = cleaned.slice(0, 6);
+    
+    // Si tiene más de 3 caracteres, agregar guion en la mitad
+    if (limited.length > 3) {
+      return `${limited.slice(0, 3)}-${limited.slice(3)}`;
+    }
+    
+    return limited;
+  };
+
   // Validación
   const validate = (): boolean => {
     const newErrors: Partial<Record<keyof SubjectFormData, string>> = {};
 
     if (!formData.name.trim()) {
       newErrors.name = "El nombre es obligatorio";
+    } else if (formData.name.trim().length > 50) {
+      newErrors.name = `El nombre no puede exceder 50 caracteres (actual: ${formData.name.trim().length})`;
     }
+    
     if (!formData.periodId) {
       newErrors.periodId = "El periodo es obligatorio";
+    }
+
+    // Validar código (debe tener formato XXX-XXX, 6 caracteres alfanuméricos)
+    if (formData.code) {
+      const codeWithoutDash = formData.code.replace("-", "").replace(/\s/g, "");
+      if (codeWithoutDash.length !== 6) {
+        newErrors.code = "El código debe tener exactamente 6 caracteres (formato: XXX-XXX)";
+      } else if (!/^[A-Z0-9]+$/i.test(codeWithoutDash)) {
+        newErrors.code = "El código solo puede contener letras y números";
+      }
+    }
+
+    // Validar color si está presente
+    if (formData.color && !validateHexColor(formData.color)) {
+      newErrors.color = "El color debe ser un código hexadecimal válido (#RRGGBB)";
+      setColorError("Formato inválido. Usa formato #RRGGBB (ej: #7c3bed)");
+    } else {
+      setColorError(null);
     }
 
     setErrors(newErrors);
@@ -223,11 +268,11 @@ export function SubjectModal({
 
   // Footer del modal
   const footer = (
-    <div className="flex items-center justify-between">
-      <p className="text-xs text-slate-500 dark:text-text-secondary">
+    <div className="flex flex-col items-center md:flex-row md:items-center md:justify-between gap-3">
+      <p className="text-xs text-slate-500 dark:text-text-secondary text-center md:text-left order-2 md:order-1">
         {isCreate ? labels.footer.create.help : labels.footer.edit.help}
       </p>
-      <div className="flex gap-3">
+      <div className="flex gap-3 justify-center md:justify-start order-1 md:order-2">
         <Button
           type="button"
           variant="secondary"
@@ -272,11 +317,20 @@ export function SubjectModal({
               {labels.form.basicInfo.name.required && (
                 <span className="text-red-500 ml-1">*</span>
               )}
+              <span className="text-xs text-slate-500 dark:text-text-secondary ml-2 font-normal">
+                (máx. 50 caracteres)
+              </span>
             </label>
             <input
               type="text"
               value={formData.name}
-              onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (value.length <= 50) {
+                  setFormData((prev) => ({ ...prev, name: value }));
+                }
+              }}
+              maxLength={50}
               placeholder={labels.form.basicInfo.name.placeholder}
               className={`
                 w-full rounded-lg border
@@ -291,25 +345,54 @@ export function SubjectModal({
                 ${errors.name ? "border-red-500 dark:border-red-500" : ""}
               `}
             />
-            {errors.name && (
-              <span className="text-xs text-red-500 dark:text-red-400 mt-1 block">
-                {errors.name}
+            <div className="flex justify-between items-center mt-1">
+              {errors.name && (
+                <span className="text-xs text-red-500 dark:text-red-400">
+                  {errors.name}
+                </span>
+              )}
+              <span className="text-xs text-slate-500 dark:text-text-secondary ml-auto">
+                {formData.name.length}/50
               </span>
-            )}
+            </div>
           </div>
 
           {/* Código */}
           <div>
             <label className="block text-sm font-medium text-slate-900 dark:text-white mb-2">
               {labels.form.basicInfo.code.label}
+              <span className="text-xs text-slate-500 dark:text-text-secondary ml-2 font-normal">
+                (formato: XXX-XXX)
+              </span>
             </label>
             <input
               type="text"
               value={formData.code}
-              onChange={(e) => setFormData((prev) => ({ ...prev, code: e.target.value }))}
-              placeholder={labels.form.basicInfo.code.placeholder}
-              className="w-full rounded-lg border border-slate-200 dark:border-border-dark bg-slate-50 dark:bg-surface-dark px-4 py-3 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-text-secondary focus:border-primary focus:ring-1 focus:ring-primary dark:focus:border-white dark:focus:ring-white transition-colors"
+              onChange={(e) => {
+                const formatted = formatCode(e.target.value);
+                setFormData((prev) => ({ ...prev, code: formatted }));
+              }}
+              placeholder="ABC-123"
+              maxLength={7}
+              className={`
+                w-full rounded-lg border
+                border-slate-200 dark:border-border-dark
+                bg-slate-50 dark:bg-surface-dark
+                px-4 py-3
+                text-slate-900 dark:text-white
+                placeholder:text-slate-400 dark:placeholder:text-text-secondary
+                focus:border-primary focus:ring-1 focus:ring-primary
+                dark:focus:border-white dark:focus:ring-white
+                transition-colors
+                uppercase
+                ${errors.code ? "border-red-500 dark:border-red-500" : ""}
+              `}
             />
+            {errors.code && (
+              <span className="text-xs text-red-500 dark:text-red-400 mt-1 block">
+                {errors.code}
+              </span>
+            )}
           </div>
 
           {/* Periodo */}
@@ -412,23 +495,18 @@ export function SubjectModal({
               <input
                 type="text"
                 value={formData.invitationCode}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, invitationCode: e.target.value }))
-                }
+                readOnly
                 placeholder={labels.form.access.invitationCode.placeholder}
-                readOnly={!isCreate}
-                className={`
+                className="
                   flex-1 rounded-lg border
                   border-slate-200 dark:border-border-dark
-                  bg-slate-50 dark:bg-surface-dark
+                  bg-slate-100 dark:bg-surface-input
                   px-4 py-3
                   text-slate-900 dark:text-white
                   placeholder:text-slate-400 dark:placeholder:text-text-secondary
-                  focus:border-primary focus:ring-1 focus:ring-primary
-                  dark:focus:border-white dark:focus:ring-white
+                  cursor-not-allowed
                   transition-colors
-                  ${!isCreate ? "bg-slate-100 dark:bg-surface-input cursor-not-allowed" : ""}
-                `}
+                "
               />
               <Button
                 type="button"
@@ -495,21 +573,51 @@ export function SubjectModal({
                  />
                </label>
             </div>
-            <div className="mt-3 flex items-center gap-2">
-              <input
-                type="text"
-                value={formData.color}
-                onChange={(e) => {
-                  const value = e.target.value.startsWith("#") ? e.target.value : `#${e.target.value}`;
-                  setCustomColor(value);
-                  setFormData((prev) => ({ ...prev, color: value }));
-                }}
-                placeholder="#AABBCC"
-                className="w-32 rounded-lg border border-slate-200 dark:border-border-dark bg-slate-50 dark:bg-surface-dark px-3 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-text-secondary focus:border-primary focus:ring-1 focus:ring-primary dark:focus:border-white dark:focus:ring-white transition-colors"
-              />
-              <span className="text-xs text-slate-500 dark:text-text-secondary">
-                También puedes pegar un código HEX.
-              </span>
+            <div className="mt-3 flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={formData.color}
+                  onChange={(e) => {
+                    let value = e.target.value.trim();
+                    // Asegurar que comience con #
+                    if (value && !value.startsWith("#")) {
+                      value = `#${value}`;
+                    }
+                    // Limitar a 7 caracteres (#RRGGBB)
+                    if (value.length > 7) {
+                      value = value.substring(0, 7);
+                    }
+                    setCustomColor(value);
+                    setFormData((prev) => ({ ...prev, color: value }));
+                    
+                    // Validar en tiempo real
+                    if (value.length === 7) {
+                      const hexPattern = /^#[0-9A-Fa-f]{6}$/;
+                      if (!hexPattern.test(value)) {
+                        setColorError("Formato inválido. Usa formato #RRGGBB (ej: #7c3bed)");
+                      } else {
+                        setColorError(null);
+                      }
+                    } else if (value.length > 1) {
+                      setColorError("El código debe tener 6 caracteres hexadecimales");
+                    } else {
+                      setColorError(null);
+                    }
+                  }}
+                  placeholder="#7c3bed"
+                  maxLength={7}
+                  className={`w-32 rounded-lg border ${colorError ? "border-red-500" : "border-slate-200 dark:border-border-dark"} bg-slate-50 dark:bg-surface-dark px-3 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-text-secondary focus:border-primary focus:ring-1 focus:ring-primary dark:focus:border-white dark:focus:ring-white transition-colors uppercase`}
+                />
+                <span className="text-xs text-slate-500 dark:text-text-secondary">
+                  También puedes pegar un código HEX.
+                </span>
+              </div>
+              {colorError && (
+                <span className="text-xs text-red-500 dark:text-red-400">
+                  {colorError}
+                </span>
+              )}
             </div>
           </div>
 

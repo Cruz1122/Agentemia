@@ -6,6 +6,9 @@ export type SubjectStatus = "active" | "pending" | "delayed";
 
 export type SubjectRole = "student" | "listener" | "assistant";
 
+// Roles de membresía alineados con el backend
+export type SubjectMembershipRole = "user" | "moderator" | "admin";
+
 export interface Period {
   id: string;
   label: string;
@@ -21,31 +24,45 @@ export interface NextEvent {
   time?: string;
 }
 
+/**
+ * Subject/Course con datos del backend más campos calculados del frontend
+ */
 export interface Subject {
+  // Campos del backend (Course)
   id: string;
-  name: string;
   code: string;
-  role: SubjectRole;
-  status: SubjectStatus;
-  professor: string;
-  progress: number; // 0-100
+  name: string;
+  description: string;
+  period: string; // En el backend es string, no periodId
+  visibility: "public" | "private";
+  created_by: string;
+  invitation_code?: string | null;
+  color?: string | null;
+  icon?: string | null;
+  created_at: string;
+  updated_at: string;
+  // Datos de membresía del backend
+  role: SubjectMembershipRole;
+  status: "active" | "inactive";
+  // Campos calculados/agregados del frontend (no vienen del backend)
+  professor?: string;
+  progress?: number; // 0-100
   nextEvent?: NextEvent;
-  periodId: string;
-  description?: string;
-  isPublic: boolean;
+  // Campos legacy para compatibilidad con UI existente
+  periodId?: string;
+  isPublic?: boolean;
   invitationCode?: string;
-  color?: string;
-  icon?: string;
 }
 
-export type SubjectMembershipRole = "user" | "moderator" | "admin";
-
+/**
+ * Datos para crear/editar una materia
+ */
 export interface SubjectFormData {
   name: string;
   code: string;
-  periodId: string;
+  periodId: string; // En el form usamos periodId, luego se mapea a period
   description?: string;
-  isPublic: boolean;
+  isPublic: boolean; // En el form usamos isPublic, luego se mapea a visibility
   invitationCode?: string;
   color?: string;
   icon?: string;

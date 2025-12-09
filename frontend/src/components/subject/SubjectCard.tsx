@@ -1,8 +1,24 @@
 "use client";
 
 import { Subject, SubjectStatus, SubjectRole } from "@/types/subject";
-import { Badge } from "@/components/common/Badge";
-import { User, Calendar, FileText, Code, AlertTriangle, Mic } from "lucide-react";
+import { 
+  User, 
+  Calendar, 
+  FileText, 
+  Code, 
+  AlertTriangle, 
+  Mic,
+  BookOpen,
+  Cpu,
+  FlaskConical,
+  Calculator,
+  Palette,
+  Globe2,
+  Sparkles,
+  Rocket,
+  Settings,
+  LucideIcon
+} from "lucide-react";
 import { homeLabels } from "@/labels/home";
 
 interface SubjectCardProps {
@@ -37,6 +53,12 @@ const roleLabels: Record<SubjectRole, string> = {
   assistant: homeLabels.roles.assistant,
 };
 
+const membershipRoleLabels: Record<string, string> = {
+  user: homeLabels.membershipRoles.user,
+  moderator: homeLabels.membershipRoles.moderator,
+  admin: homeLabels.membershipRoles.admin,
+};
+
 const eventIcons: Record<string, { icon: typeof Calendar; label: string }> = {
   exam: { icon: Calendar, label: homeLabels.events.exam },
   assignment: { icon: FileText, label: homeLabels.events.assignment },
@@ -46,32 +68,85 @@ const eventIcons: Record<string, { icon: typeof Calendar; label: string }> = {
   event: { icon: Calendar, label: homeLabels.events.event },
 };
 
-export function SubjectCard({ subject, onClick }: SubjectCardProps) {
-  const status = statusConfig[subject.status];
+// Mapeo de iconos del curso
+const courseIcons: Record<string, LucideIcon> = {
+  "book-open": BookOpen,
+  "cpu": Cpu,
+  "flask": FlaskConical,
+  "calculator": Calculator,
+  "palette": Palette,
+  "globe": Globe2,
+  "sparkles": Sparkles,
+  "rocket": Rocket,
+  "settings": Settings,
+};
+
+export function SubjectCard({ subject, onClick }: Readonly<SubjectCardProps>) {
+  // Mapear el status de membresía a status de UI
+  const displayStatus: SubjectStatus = 
+    subject.status === "active" ? "active" : "pending";
+  
+  const status = statusConfig[displayStatus];
   const eventConfig = subject.nextEvent
     ? eventIcons[subject.nextEvent.type] || eventIcons.event
     : null;
   const EventIcon = eventConfig?.icon || Calendar;
+  
+  const progress = subject.progress ?? 0;
+  const professor = subject.professor || "Sin asignar";
+  
+  // Usar el rol de membresía directamente del backend
+  const roleLabel = membershipRoleLabels[subject.role] || subject.role;
+  
+  // Obtener icono y color personalizados
+  const CourseIcon = subject.icon && courseIcons[subject.icon] 
+    ? courseIcons[subject.icon] 
+    : BookOpen; // Icono por defecto
+  const iconBgColor = subject.color ? `${subject.color}20` : "bg-primary/10";
+  const iconColor = subject.color || "#6366f1";
 
   return (
     <div
-      className="group flex flex-col gap-5 rounded-xl bg-surface-dark p-5 border border-border-dark hover:border-primary/50 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 cursor-pointer"
+      className="group flex flex-col gap-5 rounded-xl bg-surface-dark p-5 border transition-all duration-300 hover:shadow-lg cursor-pointer min-h-[280px] relative overflow-hidden"
+      style={{
+        borderColor: subject.color ? `${subject.color}40` : undefined,
+      }}
       onClick={onClick}
+      aria-label={`Materia ${subject.name}`}
     >
+      {/* Accent bar superior con color personalizado */}
+      {subject.color && (
+        <div 
+          className="absolute top-0 left-0 right-0 h-1"
+          style={{ backgroundColor: subject.color }}
+        />
+      )}
       {/* Header */}
-      <div className="flex justify-between items-start">
-        <div className="flex flex-col gap-1">
-          <h3 className="text-lg font-bold text-white group-hover:text-primary transition-colors">
-            {subject.name}
-          </h3>
-          <div className="flex items-center gap-2 text-xs font-medium text-text-secondary">
-            <span className="uppercase tracking-wider">{subject.code}</span>
-            <span className="w-1 h-1 rounded-full bg-text-secondary"></span>
-            <span>{roleLabels[subject.role]}</span>
+      <div className="flex justify-between items-start gap-3">
+        <div className="flex items-start gap-3 flex-1 min-w-0">
+          {/* Icono personalizado */}
+          <div 
+            className="size-12 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110"
+            style={{ 
+              backgroundColor: iconBgColor,
+              color: iconColor
+            }}
+          >
+            <CourseIcon className="w-6 h-6" style={{ color: iconColor }} />
+          </div>
+          <div className="flex flex-col gap-1 flex-1 min-w-0 pr-2">
+            <h3 className="text-lg font-bold text-white transition-colors truncate">
+              {subject.name}
+            </h3>
+            <div className="flex items-center gap-2 text-xs font-medium text-text-secondary flex-wrap">
+              <span className="uppercase tracking-wider">{subject.code}</span>
+              <span className="w-1 h-1 rounded-full bg-text-secondary"></span>
+              <span>{roleLabel}</span>
+            </div>
           </div>
         </div>
         <span
-          className={`text-xs font-bold px-2.5 py-1 rounded-full border ${status.className}`}
+          className={`text-xs font-bold px-2.5 py-1 rounded-full border ${status.className} shrink-0`}
         >
           {status.label}
         </span>
@@ -82,19 +157,22 @@ export function SubjectCard({ subject, onClick }: SubjectCardProps) {
         <div className="size-8 rounded-full bg-background-dark flex items-center justify-center border border-border-dark">
           <User className="w-4 h-4" />
         </div>
-        <span>{subject.professor}</span>
+        <span>{professor}</span>
       </div>
 
       {/* Progress */}
       <div className="flex flex-col gap-2">
         <div className="flex justify-between text-xs font-medium text-text-secondary">
           <span>{homeLabels.subjectCard.progress}</span>
-          <span className="text-white">{subject.progress}%</span>
+          <span className="text-white">{progress}%</span>
         </div>
         <div className="h-2 w-full bg-background-dark rounded-full overflow-hidden border border-border-dark">
           <div
-            className={`h-full ${status.progressColor} rounded-full transition-all duration-300`}
-            style={{ width: `${subject.progress}%` }}
+            className="h-full rounded-full transition-all duration-300"
+            style={{ 
+              width: `${progress}%`,
+              backgroundColor: subject.color || undefined
+            }}
           />
         </div>
       </div>
@@ -102,8 +180,14 @@ export function SubjectCard({ subject, onClick }: SubjectCardProps) {
       {/* Footer / Next Event */}
       {subject.nextEvent && (
         <div className="mt-auto pt-4 border-t border-border-dark flex items-start gap-3">
-          <div className="bg-primary/10 text-primary p-2 rounded-lg shrink-0">
-            <EventIcon className="w-5 h-5" />
+          <div 
+            className="p-2 rounded-lg shrink-0"
+            style={{
+              backgroundColor: iconBgColor,
+              color: iconColor
+            }}
+          >
+            <EventIcon className="w-5 h-5" style={{ color: iconColor }} />
           </div>
           <div className="flex flex-col">
             <span className="text-[11px] uppercase tracking-wide font-bold text-text-secondary">

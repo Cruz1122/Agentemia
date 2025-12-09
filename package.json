@@ -4,6 +4,8 @@
   "private": true,
   "packageManager": "pnpm@9.0.0",
   "scripts": {
+    "build:front": "cd frontend && pnpm build",
+    "lint:front": "cd frontend && pnpm lint",
     "dev:front": "cd frontend && pnpm dev",
     "dev:back": "cd backend && uvicorn uvicorn_app:app --reload",
     "dev:all": "concurrently \"pnpm dev:back\" \"pnpm dev:front\"",

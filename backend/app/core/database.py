@@ -42,6 +42,24 @@ def init_indexes():
     # Índice único en email de usuarios
     users_collection = db["users"]
     users_collection.create_index("email", unique=True)
+    
+    # Índices para courses
+    courses_collection = db["courses"]
+    courses_collection.create_index("code")
+    courses_collection.create_index("created_by")
+    courses_collection.create_index("period")
+    
+    # Índices para course_memberships
+    memberships_collection = db["course_memberships"]
+    # Índice compuesto único para evitar membresías duplicadas
+    memberships_collection.create_index(
+        [("user_id", 1), ("course_id", 1)],
+        unique=True
+    )
+    # Índice para consultas por usuario
+    memberships_collection.create_index("user_id")
+    # Índice para consultas por curso
+    memberships_collection.create_index("course_id")
 
 
 def close_connection():

@@ -19,11 +19,13 @@ interface AGBrandingPanelProps {
 }
 
 function FeatureCarousel({ features }: Readonly<{ features: Feature[] }>) {
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const [currentSlide, setCurrentSlide] = useState(() => {
+    // Inicializar en 0 si hay menos de 2 features
+    return features.length <= 1 ? 0 : 0;
+  });
 
   useEffect(() => {
     if (features.length <= 1) {
-      setCurrentSlide(0);
       return;
     }
 

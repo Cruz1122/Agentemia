@@ -248,9 +248,8 @@ export function useFormValidation<T extends z.ZodTypeAny>(
       try {
         await onSubmit(values as z.infer<T>);
         return true;
-      } catch (error) {
+      } catch {
         // El manejo de errores del servidor se hace en el componente que llama al hook
-        // eslint-disable-next-line sonarqube/no-empty-catch-block
         return false;
       } finally {
         setIsSubmitting(false);

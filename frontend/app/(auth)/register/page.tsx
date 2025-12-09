@@ -19,6 +19,8 @@ import { AGFormField } from "@/components/auth/AGFormField";
 import { AGPasswordField } from "@/components/auth/AGPasswordField";
 import { AGRoleSelector } from "@/components/auth/AGRoleSelector";
 import { AGCheckbox } from "@/components/auth/AGCheckbox";
+import { useToast } from "@/hooks/useToast";
+import { getErrorMessage } from "@/utils/errorMessages";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -26,6 +28,7 @@ export default function RegisterPage() {
   const [profileType, setProfileType] = useState<"student" | "teacher">("student");
   const [formError, setFormError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const toast = useToast();
 
   // Hook para el paso 1 (nombres y apellidos)
   const step1Form = useFormValidation({
@@ -88,6 +91,8 @@ export default function RegisterPage() {
    * Maneja errores del servidor y los mapea a campos del formulario.
    */
   const handleServerError = useCallback((err: unknown) => {
+    const errorMessage = getErrorMessage(err, authLabels.emailExists);
+    
     if (err instanceof ApiError) {
       if (err.fieldErrors && Object.keys(err.fieldErrors).length > 0) {
         step2Form.setServerErrors(err.fieldErrors);
@@ -96,10 +101,14 @@ export default function RegisterPage() {
         setFormError(err.generalError);
       }
     } else {
-      const errorMessage = err instanceof Error ? err.message : authLabels.emailExists;
       setFormError(errorMessage);
     }
-  }, [step2Form]);
+    
+    // Mostrar toast de error solo si no hay errores de campo específicos
+    if (!(err instanceof ApiError && err.fieldErrors && Object.keys(err.fieldErrors).length > 0)) {
+      toast.error(errorMessage);
+    }
+  }, [step2Form, toast]);
 
   /**
    * Prepara los datos del formulario para el registro.
@@ -133,13 +142,14 @@ export default function RegisterPage() {
     try {
       setIsLoading(true);
       await register(registrationData);
+      toast.success("Cuenta creada exitosamente. Bienvenido a Agentemia");
       router.push("/");
     } catch (err) {
       handleServerError(err);
     } finally {
       setIsLoading(false);
     }
-  }, [step2Form, prepareRegistrationData, router, handleServerError]);
+  }, [step2Form, prepareRegistrationData, router, handleServerError, toast]);
 
   /**
    * Maneja el submit del formulario completo.

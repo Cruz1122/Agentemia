@@ -54,6 +54,26 @@ Guía rápida para mantener consistencia en backend y frontend: patrones, labels
 - Tests al añadir lógica no trivial; usa carpetas de tests por capa.
 - Accesibilidad: añade `aria`/labels cuando aplique en componentes UI.
 
+## Sistema de Notificaciones Toast
+- Usa el sistema de toasts para feedback inmediato al usuario en operaciones asíncronas.
+- Importa el hook: `import { useToast } from "@/hooks/useToast"`
+- Usa los métodos disponibles: `toast.success()`, `toast.error()`, `toast.warning()`, `toast.info()`
+- Para errores técnicos, usa el helper `getErrorMessage()` de `@/utils/errorMessages` para convertir errores técnicos (ej: "failed to fetch") a mensajes en lenguaje natural.
+- Ejemplo de uso:
+  ```typescript
+  const toast = useToast();
+  
+  try {
+    await createCourse(data);
+    toast.success("Materia creada exitosamente");
+  } catch (err) {
+    const errorMessage = getErrorMessage(err, "Error al crear la materia");
+    toast.error(errorMessage);
+  }
+  ```
+- Los toasts se muestran automáticamente en la esquina superior derecha con animaciones suaves.
+- No uses toasts para errores de validación de formularios (usa los mensajes de error del campo), solo para errores de servidor o operaciones exitosas.
+
 ## Checklist rápido antes de commit/PR
 - [ ] Sin literales de texto en UI: labels usados.
 - [ ] Reutilicé componentes existentes o creé uno `AG*` si faltaba.
