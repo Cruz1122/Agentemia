@@ -8,9 +8,13 @@ export function Button({
   className = "",
   ...props 
 }: ButtonProps) {
-  const baseClasses = variant === "primary" ? "btn-primary" : "";
+  const variantClasses = {
+    primary: "btn-primary",
+    secondary: "btn-secondary",
+  };
+  
   return (
-    <button className={`${baseClasses} ${className}`} {...props}>
+    <button className={`${variantClasses[variant]} ${className}`} {...props}>
       {children}
     </button>
   );

@@ -103,3 +103,4 @@ export type RegisterStep1Input = z.infer<typeof registerStep1Schema>;
 export type RegisterStep2Input = z.infer<typeof registerStep2Schema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+

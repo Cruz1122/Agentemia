@@ -58,7 +58,8 @@ export function Dropdown<T = string>({
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
         className={`
-          appearance-none w-full bg-surface-dark border border-border-dark text-white text-sm rounded-lg 
+          appearance-none w-full bg-slate-50 dark:bg-surface-dark border border-slate-200 dark:border-border-dark 
+          text-slate-900 dark:text-white text-sm rounded-lg 
           focus:ring-primary focus:border-primary block p-3 pr-10 outline-none transition-all duration-200
           cursor-pointer hover:border-primary/50 disabled:opacity-50 disabled:cursor-not-allowed
           ${isOpen ? "border-primary ring-1 ring-primary" : ""}
@@ -68,7 +69,7 @@ export function Dropdown<T = string>({
           {selectedOption ? selectedOption.label : placeholder}
         </span>
       </button>
-      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-text-secondary">
+      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 dark:text-text-secondary">
         <ChevronDown
           className={`w-5 h-5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
         />
@@ -76,10 +77,10 @@ export function Dropdown<T = string>({
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute z-50 w-full mt-1 bg-surface-dark border border-border-dark rounded-lg shadow-lg overflow-hidden dropdown-menu">
+        <div className="absolute z-50 w-full mt-1 bg-white dark:bg-surface-dark border border-slate-200 dark:border-border-dark rounded-lg shadow-lg overflow-hidden dropdown-menu">
           <div className="max-h-60 overflow-auto">
             {options.length === 0 ? (
-              <div className="px-3 py-2 text-sm text-text-secondary">No hay opciones</div>
+              <div className="px-3 py-2 text-sm text-slate-500 dark:text-text-secondary">No hay opciones</div>
             ) : (
               options.map((option, index) => (
                 <button
@@ -87,8 +88,8 @@ export function Dropdown<T = string>({
                   type="button"
                   onClick={() => handleSelect(option)}
                   className={`
-                    w-full text-left px-3 py-2 text-sm text-white transition-colors duration-150
-                    hover:bg-primary/10 hover:text-primary
+                    w-full text-left px-3 py-2 text-sm text-slate-900 dark:text-white transition-colors duration-150
+                    hover:bg-primary/10 hover:text-primary dark:hover:text-primary
                     ${value === option.value ? "bg-primary/20 text-primary font-medium" : ""}
                   `}
                 >

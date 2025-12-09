@@ -70,3 +70,4 @@ def authenticate(email: str, password: str) -> User | None:
         return None
 
     return user
+

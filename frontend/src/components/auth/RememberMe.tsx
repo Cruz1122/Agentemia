@@ -42,3 +42,4 @@ export function AGRememberMe({ checked, onChange }: AGRememberMeProps) {
     </label>
   );
 }
+

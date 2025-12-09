@@ -96,3 +96,4 @@ def require_global_role(required_role: str | list[str]):
         return current_user
 
     return _check_role
+

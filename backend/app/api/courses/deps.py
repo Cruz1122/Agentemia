@@ -70,3 +70,4 @@ def require_course_role(
         )
 
     return membership
+

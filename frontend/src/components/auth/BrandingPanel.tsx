@@ -176,3 +176,4 @@ export function AGBrandingPanel({ variant = "login", appName }: AGBrandingPanelP
     </div>
   );
 }
+

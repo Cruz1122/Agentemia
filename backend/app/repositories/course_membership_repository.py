@@ -22,3 +22,4 @@ def get_by_user_and_course(user_id: str, course_id: str) -> CourseMembership | N
     if doc:
         return CourseMembership.from_dict(doc)
     return None
+

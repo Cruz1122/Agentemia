@@ -61,3 +61,4 @@ Guía rápida para mantener consistencia en backend y frontend: patrones, labels
 - [ ] Changelog actualizado en `[Unreleased]`.
 - [ ] Estructura de carpetas y capas respetada.
 
+

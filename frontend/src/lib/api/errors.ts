@@ -52,3 +52,4 @@ export async function throwApiError(response: Response): Promise<never> {
   apiError.code = error.code;
   throw apiError;
 }
+

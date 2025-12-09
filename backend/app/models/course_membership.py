@@ -49,3 +49,4 @@ class CourseMembership:
         if include_id:
             data["_id"] = ObjectId(self.id)
         return data
+

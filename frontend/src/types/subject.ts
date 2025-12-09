@@ -31,5 +31,23 @@ export interface Subject {
   progress: number; // 0-100
   nextEvent?: NextEvent;
   periodId: string;
+  description?: string;
+  isPublic: boolean;
+  invitationCode?: string;
+  color?: string;
+  icon?: string;
+}
+
+export type SubjectMembershipRole = "user" | "moderator" | "admin";
+
+export interface SubjectFormData {
+  name: string;
+  code: string;
+  periodId: string;
+  description?: string;
+  isPublic: boolean;
+  invitationCode?: string;
+  color?: string;
+  icon?: string;
 }
 

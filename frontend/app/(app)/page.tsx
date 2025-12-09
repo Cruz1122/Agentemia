@@ -7,7 +7,8 @@ import { IconButton } from "@/components/common/IconButton";
 import { SubjectCard } from "@/components/subject/SubjectCard";
 import { AddSubjectCard } from "@/components/subject/AddSubjectCard";
 import { EmptyState } from "@/components/subject/EmptyState";
-import { Subject, Period } from "@/types/subject";
+import { SubjectModal } from "@/components/subject/SubjectModal";
+import { Subject, Period, SubjectFormData } from "@/types/subject";
 import { Plus, Filter, ArrowUpDown } from "lucide-react";
 import { homeLabels } from "@/labels/home";
 
@@ -28,6 +29,7 @@ const mockSubjects: Subject[] = [
     professor: "Prof. Marco Díaz",
     progress: 75,
     periodId: "1",
+    isPublic: false,
     nextEvent: {
       type: "exam",
       title: "Parcial #2",
@@ -44,6 +46,7 @@ const mockSubjects: Subject[] = [
     professor: "Dra. Elena Ruiz",
     progress: 32,
     periodId: "1",
+    isPublic: true,
     nextEvent: {
       type: "assignment",
       title: "Ensayo Final",
@@ -59,6 +62,7 @@ const mockSubjects: Subject[] = [
     professor: "Ing. Carlos Méndez",
     progress: 88,
     periodId: "1",
+    isPublic: false,
     nextEvent: {
       type: "lab",
       title: "Proyecto React",
@@ -74,6 +78,7 @@ const mockSubjects: Subject[] = [
     professor: "Dr. Albert Rivera",
     progress: 15,
     periodId: "1",
+    isPublic: false,
     nextEvent: {
       type: "warning",
       title: "Revisión notas",
@@ -89,6 +94,7 @@ const mockSubjects: Subject[] = [
     professor: "Lic. Sarah Connor",
     progress: 60,
     periodId: "1",
+    isPublic: true,
     nextEvent: {
       type: "oral",
       title: "Presentación",
@@ -101,6 +107,9 @@ export default function Home() {
   const [selectedPeriodId, setSelectedPeriodId] = useState(mockPeriods[0]?.id || "");
   const [searchQuery, setSearchQuery] = useState("");
   const [subjects] = useState<Subject[]>(mockSubjects); // En producción vendrá de API
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalMode, setModalMode] = useState<"create" | "edit">("create");
+  const [editingSubject, setEditingSubject] = useState<Subject | undefined>();
 
   // Filtrar subjects por período y búsqueda
   const filteredSubjects = useMemo(() => {
@@ -120,8 +129,28 @@ export default function Home() {
   }, [subjects, selectedPeriodId, searchQuery]);
 
   const handleCreateSubject = () => {
-    // TODO: Abrir modal de crear subject
-    console.log("Crear subject");
+    setModalMode("create");
+    setEditingSubject(undefined);
+    setIsModalOpen(true);
+  };
+
+  const handleEditSubject = (subject: Subject) => {
+    setModalMode("edit");
+    setEditingSubject(subject);
+    setIsModalOpen(true);
+  };
+
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+    setEditingSubject(undefined);
+  };
+
+  const handleModalSubmit = (data: SubjectFormData) => {
+    // TODO: Llamar a API para crear/editar materia
+    console.log("Submit materia:", data);
+    // Por ahora, solo cerrar el modal
+    setIsModalOpen(false);
+    setEditingSubject(undefined);
   };
 
   const handleJoinSubject = () => {
@@ -206,6 +235,16 @@ export default function Home() {
           </div>
         </div>
       </main>
+
+      {/* Modal de crear/editar asignatura */}
+      <SubjectModal
+        isOpen={isModalOpen}
+        onClose={handleModalClose}
+        onSubmit={handleModalSubmit}
+        mode={modalMode}
+        initialData={editingSubject}
+        periods={mockPeriods}
+      />
     </div>
   );
 }

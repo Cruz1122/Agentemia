@@ -191,3 +191,4 @@ def test_logout(client: TestClient):
     # Verificar que la cookie fue limpiada (max_age=0)
     cookie = response.cookies.get("auth_token")
     assert cookie == "" or cookie is None
+

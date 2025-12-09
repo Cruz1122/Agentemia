@@ -51,3 +51,4 @@ def close_connection():
         _client.close()
         _client = None
         _database = None
+

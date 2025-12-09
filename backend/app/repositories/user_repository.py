@@ -80,3 +80,4 @@ def update(user: User) -> User:
     user_id = user_dict.pop("_id")
     collection.update_one({"_id": user_id}, {"$set": user_dict})
     return user
+
