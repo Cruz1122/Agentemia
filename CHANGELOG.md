@@ -16,6 +16,10 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Nuevos esquemas para solicitudes y respuestas de unión a cursos, incluyendo generación de enlaces de invitación.
 - Modelo de curso mejorado para soportar tokens de invitación y repositorios actualizados para búsquedas por código de invitación.
 - Componentes de frontend actualizados para incluir modales de unión a cursos y mejorar el feedback al usuario con mensajes de éxito y error.
+- Añadido un nuevo endpoint para obtener resúmenes de cursos, incluyendo información básica del curso y el rol del usuario.
+- Nuevos esquemas CourseSummaryResponse y CourseMemberCounts incorporados para estructurar los datos de la respuesta.
+- Servicio de membresía de cursos ampliado para proveer conteo de miembros según el rol y brindar más información sobre los cursos. 
+- API del frontend actualizada para consumir los resúmenes de cursos y así mejorar la experiencia del usuario con información detallada.
 
 ### Changed - 2025-12-09
 - Frontend actualizado para soportar creación, listado y manejo de errores de materias con toasts para feedback al usuario

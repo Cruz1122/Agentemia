@@ -151,9 +151,9 @@ export default function JoinByInvitePage() {
         const message = err.generalError || err.message;
         
         if (status === 404) {
-          setErrorMessage("No se encontró la materia. Puede que haya sido eliminada.");
+          setErrorMessage("No se encontró el curso. Puede que haya sido eliminado.");
         } else if (status === 403) {
-          setErrorMessage(message || "No tienes permiso para unirte a esta materia.");
+          setErrorMessage(message || "No tienes permiso para unirte a este curso.");
         } else if (status === 400) {
           setErrorMessage(message || "Error al unirse al curso");
         } else if (status !== undefined && status >= 500) {
@@ -200,17 +200,17 @@ export default function JoinByInvitePage() {
             <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg p-6 space-y-6">
               <div className="text-center">
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-                  Invitación a materia
+                  Invitación a curso
                 </h2>
                 <p className="text-sm text-slate-500 dark:text-text-secondary">
-                  Has sido invitado a unirte a esta materia
+                  Has sido invitado a unirte a este curso
                 </p>
               </div>
 
               <div className="space-y-4">
                 <div>
                   <label className="text-sm font-medium text-slate-500 dark:text-text-secondary">
-                    Nombre de la materia
+                    Nombre del curso
                   </label>
                   <p className="text-lg font-semibold text-slate-900 dark:text-white mt-1">
                     {courseInfo.name}
@@ -245,12 +245,12 @@ export default function JoinByInvitePage() {
                     onClick={handleJoin}
                     className="w-full"
                   >
-                    Unirme a la materia
+                    Unirme al curso
                   </Button>
                 ) : (
                   <div className="space-y-3">
                     <p className="text-sm text-slate-600 dark:text-slate-400 text-center">
-                      Debes iniciar sesión para unirte a esta materia
+                      Debes iniciar sesión para unirte a este curso
                     </p>
                     <Link href={`/login?redirect=/join/invite/${token}`}>
                       <Button
@@ -272,7 +272,7 @@ export default function JoinByInvitePage() {
               <Loader2 className="w-16 h-16 animate-spin text-primary" />
               <div>
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-                  Uniéndote a la materia...
+                  Uniéndote al curso...
                 </h2>
                 <p className="text-slate-600 dark:text-slate-400">
                   Por favor espera
@@ -291,7 +291,7 @@ export default function JoinByInvitePage() {
                   ¡Unión exitosa!
                 </h2>
                 <p className="text-slate-600 dark:text-slate-400 mb-4">
-                  Te has unido exitosamente a la materia
+                  Te has unido exitosamente al curso
                 </p>
                 <p className="text-sm text-slate-500 dark:text-text-secondary">
                   Redirigiendo a la página principal...

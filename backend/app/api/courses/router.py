@@ -35,7 +35,7 @@ router = APIRouter()
 async def get_my_courses(
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> list[CourseWithMembershipResponse]:
-    """Obtiene todas las materias del usuario autenticado.
+    """Obtiene todos los cursos del usuario autenticado.
 
     Args:
         current_user: Usuario autenticado.
@@ -79,7 +79,7 @@ async def get_invitation_info(token: str) -> CourseInvitationInfoResponse:
     if not course:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="No se encontró la materia. Puede que haya sido eliminada.",
+            detail="No se encontró el curso. Puede que haya sido eliminado.",
         )
     
     # Verificar que el token coincida con el almacenado en el curso
@@ -102,7 +102,7 @@ async def get_course_summary(
     membership: Annotated[CourseMembership, Depends(get_course_membership)],
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> CourseSummaryResponse:
-    """Obtiene un resumen de una materia con información básica y rol del usuario.
+    """Obtiene un resumen de un curso con información básica y rol del usuario.
 
     Args:
         course_id: ID del curso.
@@ -146,7 +146,7 @@ async def get_course(
     course_id: str,
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> CourseResponse:
-    """Obtiene los detalles de una materia específica.
+    """Obtiene los detalles de un curso específico.
 
     Args:
         course_id: ID del curso.
@@ -200,7 +200,7 @@ async def create_course(
     data: CourseCreateRequest,
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> CourseResponse:
-    """Crea una nueva materia.
+    """Crea un nuevo curso.
 
     Args:
         data: Datos del curso a crear.
@@ -263,7 +263,7 @@ async def join_course(
         if not course:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="No se encontró la materia. Puede que haya sido eliminada.",
+                detail="No se encontró el curso. Puede que haya sido eliminado.",
             )
         
         # Determinar mensaje según si es nueva membresía o ya existía
@@ -330,13 +330,13 @@ async def join_course(
         if "no encontró" in error_message or "not found" in error_message or "código de invitación" in error_message:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="No se encontró una materia con ese código de invitación. Verifica que el código sea correcto.",
+                detail="No se encontró un curso con ese código de invitación. Verifica que el código sea correcto.",
             )
         # Ya es miembro
         elif "ya perteneces" in error_message or "ya eres miembro" in error_message:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=str(e),  # Mantener el mensaje original que incluye el nombre de la materia
+                detail=str(e),  # Mantener el mensaje original que incluye el nombre del curso
             )
         # Código inválido o formato incorrecto
         elif "código" in error_message and ("inválido" in error_message or "formato" in error_message or "requerido" in error_message):
@@ -354,7 +354,7 @@ async def join_course(
         # Usuario vetado
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=str(e) if str(e) else "No tienes permiso para unirte a esta materia.",
+            detail=str(e) if str(e) else "No tienes permiso para unirte a este curso.",
         )
     except Exception as e:
         # Otro error inesperado
@@ -396,7 +396,7 @@ async def generate_invitation_link(
     if course.visibility != "private":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Los enlaces de invitación solo están disponibles para materias privadas",
+            detail="Los enlaces de invitación solo están disponibles para cursos privados",
         )
     
     # Generar token de invitación
@@ -450,7 +450,7 @@ async def join_course_by_link(
     if not course:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="No se encontró la materia. Puede que haya sido eliminada.",
+            detail="No se encontró el curso. Puede que haya sido eliminado.",
         )
     
     # Verificar que el token coincida con el almacenado en el curso
@@ -471,7 +471,7 @@ async def join_course_by_link(
         if existing_membership.status == "active":
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Ya perteneces a la asignatura {course.name}",
+                detail=f"Ya perteneces al curso {course.name}",
             )
         # Si está inactive, el usuario está vetado
         else:

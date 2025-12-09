@@ -130,10 +130,10 @@
 
   .btn-secondary {
     @apply inline-flex items-center justify-center rounded-xl px-4 py-2
-           text-sm font-medium bg-slate-100 dark:bg-surface-input
+           text-sm font-medium bg-slate-50 dark:bg-surface-dark
            text-slate-900 dark:text-white
            border border-slate-200 dark:border-border-dark
-           hover:bg-slate-200 dark:hover:bg-surface-dark
+           hover:bg-slate-100 dark:hover:bg-surface-input
            disabled:opacity-60 disabled:cursor-not-allowed
            transition-colors;
   }

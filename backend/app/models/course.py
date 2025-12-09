@@ -1,4 +1,4 @@
-"""Modelo de dominio para Course (Materia).
+"""Modelo de dominio para Course (Curso).
 
 Author: @Cruz1122
 Version: 0.1.0
@@ -11,7 +11,7 @@ from bson import ObjectId
 
 @dataclass
 class Course:
-    """Modelo de dominio para una materia/curso."""
+    """Modelo de dominio para un curso."""
 
     id: str
     code: str

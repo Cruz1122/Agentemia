@@ -94,7 +94,7 @@ export function Modal({
         ref={modalRef}
         className={`
           relative z-10 w-full ${maxWidthClasses[maxWidth]}
-          bg-white dark:bg-neutral-800
+          bg-white dark:bg-surface-dark
           rounded-2xl shadow-xl
           flex flex-col
           max-h-[90vh]

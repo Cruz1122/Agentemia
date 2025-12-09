@@ -29,7 +29,7 @@ export default function JoinPage() {
     } else if (!code && state === "idle") {
       // Si no hay código, mostrar error
       setState("error");
-      setErrorMessage("No se proporcionó un código de materia");
+      setErrorMessage("No se proporcionó un código de curso");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
@@ -100,7 +100,7 @@ export default function JoinPage() {
               <Loader2 className="w-16 h-16 animate-spin text-primary" />
               <div>
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-                  Uniéndote a la materia...
+                  Uniéndote al curso...
                 </h2>
                 <p className="text-slate-600 dark:text-slate-400">
                   Procesando código: <span className="font-mono font-semibold">{code}</span>
@@ -119,7 +119,7 @@ export default function JoinPage() {
                   ¡Unión exitosa!
                 </h2>
                 <p className="text-slate-600 dark:text-slate-400 mb-1">
-                  Te has unido a la materia:
+                  Te has unido al curso:
                 </p>
                 <p className="text-lg font-semibold text-primary">
                   {courseName}

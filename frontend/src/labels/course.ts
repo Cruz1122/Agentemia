@@ -6,17 +6,17 @@ export const courseLabels = {
   errors: {
     forbidden: {
       title: "Acceso denegado",
-      message: "No perteneces a esta materia",
-      description: "No tienes permiso para acceder a esta materia. Contacta al administrador si crees que esto es un error.",
+      message: "No perteneces a este curso",
+      description: "No tienes permiso para acceder a este curso. Contacta al administrador si crees que esto es un error.",
     },
     notFound: {
-      title: "Materia no encontrada",
-      message: "La materia que buscas no existe o ha sido eliminada",
+      title: "Curso no encontrado",
+      message: "El curso que buscas no existe o ha sido eliminado",
       description: "Verifica que la URL sea correcta o regresa a la página principal.",
     },
     generic: {
-      title: "Error al cargar la materia",
-      message: "Ocurrió un error al cargar la información de la materia",
+      title: "Error al cargar el curso",
+      message: "Ocurrió un error al cargar la información del curso",
       description: "Por favor, intenta de nuevo más tarde.",
     },
   },
@@ -36,7 +36,7 @@ export const courseLabels = {
     },
   },
   loading: {
-    message: "Cargando información de la materia...",
+    message: "Cargando información del curso...",
   },
 } as const;
 

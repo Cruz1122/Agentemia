@@ -163,7 +163,7 @@ export function SubjectCard({ subject, onClick, onEdit }: Readonly<SubjectCardPr
       onKeyDown={handleCardKeyDown}
       role="button"
       tabIndex={onClick ? 0 : -1}
-      aria-label={`Materia ${subject.name}`}
+      aria-label={`Curso ${subject.name}`}
     >
       {/* Accent bar superior con color personalizado */}
       {subject.color && (
@@ -210,7 +210,7 @@ export function SubjectCard({ subject, onClick, onEdit }: Readonly<SubjectCardPr
                   setShowMenu(!showMenu);
                 }}
                 className="p-1.5 rounded-lg hover:bg-background-dark transition-colors"
-                aria-label="Opciones de la materia"
+                aria-label="Opciones del curso"
               >
                 <MoreVertical className="w-4 h-4 text-text-secondary" />
               </button>
@@ -221,7 +221,7 @@ export function SubjectCard({ subject, onClick, onEdit }: Readonly<SubjectCardPr
                     className="w-full flex items-center gap-2 px-4 py-2 text-sm text-white hover:bg-background-dark transition-colors first:rounded-t-lg last:rounded-b-lg"
                   >
                     <Edit className="w-4 h-4" />
-                    Editar materia
+                    Editar curso
                   </button>
                 </div>
               )}

@@ -47,17 +47,17 @@ export const authLabels = {
   signIn: "Inicia sesión",
   
   // Branding panel - Login
-  brandingTitle: "Planifica tus materias sin perderte",
+  brandingTitle: "Planifica tus cursos sin perderte",
   brandingDescription: "Organiza tu carga académica de forma sencilla. Todo lo que necesitas para tu éxito académico en un solo lugar.",
   feature1Title: "Organiza tus horarios",
   feature1Description: "Visualiza tus clases y fechas importantes de forma clara.",
   feature2Title: "Sigue tu progreso",
-  feature2Description: "Mantén el control de tus avances en cada materia.",
+  feature2Description: "Mantén el control de tus avances en cada curso.",
   feature3Title: "Recibe recordatorios",
   feature3Description: "Nunca olvides una entrega importante.",
   
   // Branding panel - Register
-  brandingTitleRegister: "Planifica tus materias sin perderte",
+  brandingTitleRegister: "Planifica tus cursos sin perderte",
   brandingDescriptionRegister: "Una plataforma sencilla para organizar tus horarios, seguir tu progreso y alcanzar tus metas académicas.",
   featureRegister1: "Organiza tus horarios fácilmente",
   featureRegister2: "Sigue tu progreso en tiempo real",

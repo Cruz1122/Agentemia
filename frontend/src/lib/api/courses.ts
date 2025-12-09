@@ -1,5 +1,5 @@
 /**
- * API client para cursos/materias.
+ * API client para cursos.
  * 
  * Author: @Cruz1122
  * Version: 0.1.0
@@ -78,7 +78,7 @@ export interface CourseJoinResponse {
 }
 
 /**
- * Obtiene todas las materias del usuario autenticado.
+ * Obtiene todos los cursos del usuario autenticado.
  */
 export async function getCourses(): Promise<CourseWithMembershipResponse[]> {
   const response = await fetch(`${API_BASE_URL}/courses/me`, {
@@ -91,7 +91,7 @@ export async function getCourses(): Promise<CourseWithMembershipResponse[]> {
 
   if (!response.ok) {
     const { fieldErrors, generalError } = await parseServerErrors(response);
-    const errorMessage = generalError || "Error al obtener las materias";
+    const errorMessage = generalError || "Error al obtener los cursos";
     const error = new ApiError(errorMessage, fieldErrors, response.status);
     throw error;
   }
@@ -100,7 +100,7 @@ export async function getCourses(): Promise<CourseWithMembershipResponse[]> {
 }
 
 /**
- * Obtiene los detalles de una materia específica.
+ * Obtiene los detalles de un curso específico.
  */
 export async function getCourse(courseId: string): Promise<CourseResponse> {
   const response = await fetch(`${API_BASE_URL}/courses/${courseId}`, {
@@ -113,7 +113,7 @@ export async function getCourse(courseId: string): Promise<CourseResponse> {
 
   if (!response.ok) {
     const { fieldErrors, generalError } = await parseServerErrors(response);
-    const errorMessage = generalError || "Error al obtener la materia";
+    const errorMessage = generalError || "Error al obtener el curso";
     const error = new ApiError(errorMessage, fieldErrors, response.status);
     throw error;
   }
@@ -137,7 +137,7 @@ export interface CourseSummaryResponse {
 }
 
 /**
- * Obtiene un resumen de una materia con información básica y rol del usuario.
+ * Obtiene un resumen de un curso con información básica y rol del usuario.
  */
 export async function getCourseSummary(courseId: string): Promise<CourseSummaryResponse> {
   const response = await fetch(`${API_BASE_URL}/courses/${courseId}/summary`, {
@@ -150,7 +150,7 @@ export async function getCourseSummary(courseId: string): Promise<CourseSummaryR
 
   if (!response.ok) {
     const { fieldErrors, generalError } = await parseServerErrors(response);
-    const errorMessage = generalError || "Error al obtener el resumen de la materia";
+    const errorMessage = generalError || "Error al obtener el resumen del curso";
     const error = new ApiError(errorMessage, fieldErrors, response.status);
     throw error;
   }
@@ -159,7 +159,7 @@ export async function getCourseSummary(courseId: string): Promise<CourseSummaryR
 }
 
 /**
- * Crea una nueva materia.
+ * Crea un nuevo curso.
  */
 export async function createCourse(data: CourseCreateRequest): Promise<CourseResponse> {
   const response = await fetch(`${API_BASE_URL}/courses`, {
@@ -173,7 +173,7 @@ export async function createCourse(data: CourseCreateRequest): Promise<CourseRes
 
   if (!response.ok) {
     const { fieldErrors, generalError } = await parseServerErrors(response);
-    const errorMessage = generalError || "Error al crear la materia";
+    const errorMessage = generalError || "Error al crear el curso";
     const error = new ApiError(errorMessage, fieldErrors, response.status);
     throw error;
   }

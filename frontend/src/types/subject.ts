@@ -56,7 +56,7 @@ export interface Subject {
 }
 
 /**
- * Datos para crear/editar una materia
+ * Datos para crear/editar un curso
  */
 export interface SubjectFormData {
   name: string;

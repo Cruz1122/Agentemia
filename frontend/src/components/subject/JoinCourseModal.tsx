@@ -325,7 +325,7 @@ export function JoinCourseModal({
                       w-12 h-14 text-center text-2xl font-bold font-mono
                       rounded-lg border-2
                       border-slate-300 dark:border-slate-600
-                      bg-white dark:bg-slate-800
+                      bg-slate-50 dark:bg-surface-dark
                       text-slate-900 dark:text-white
                       focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary
                       disabled:opacity-50 disabled:cursor-not-allowed

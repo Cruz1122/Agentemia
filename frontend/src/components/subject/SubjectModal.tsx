@@ -38,7 +38,7 @@ interface SubjectModalProps {
 type ColorOption = { value: string; label: string; color: string };
 type IconOption = { value: string; label: string; icon: LucideIcon };
 
-// Colores predefinidos para la materia (más variedad)
+// Colores predefinidos para el curso (más variedad)
 const colorOptions: ColorOption[] = [
   { value: "#7c3bed", label: "Morado", color: "#7c3bed" },
   { value: "#3b82f6", label: "Azul", color: "#3b82f6" },
@@ -530,7 +530,7 @@ export function SubjectModal({
             {labels.form.access.title}
           </h3>
 
-          {/* Tipo de materia */}
+          {/* Tipo de curso */}
           <div>
             <label className="block text-sm font-medium text-slate-900 dark:text-white mb-3">
               {labels.form.access.type.label}
@@ -579,7 +579,7 @@ export function SubjectModal({
             </div>
           </div>
 
-          {/* Código de invitación - Solo para materias públicas */}
+          {/* Código de invitación - Solo para cursos públicos */}
           {formData.isPublic && (
             <div>
               <label className="block text-sm font-medium text-slate-900 dark:text-white mb-2">
@@ -595,7 +595,7 @@ export function SubjectModal({
                     className="
                       w-full rounded-lg border
                       border-slate-200 dark:border-border-dark
-                      bg-slate-100 dark:bg-surface-input
+                      bg-slate-50 dark:bg-surface-dark
                       px-4 py-3 pr-10
                       text-slate-900 dark:text-white
                       placeholder:text-slate-400 dark:placeholder:text-text-secondary
@@ -641,7 +641,7 @@ export function SubjectModal({
             </div>
           )}
 
-          {/* Enlace de invitación - Solo para materias privadas */}
+          {/* Enlace de invitación - Solo para cursos privados */}
           {!formData.isPublic && mode === "edit" && initialData && (
             <div>
               <label className="block text-sm font-medium text-slate-900 dark:text-white mb-2">
@@ -660,7 +660,7 @@ export function SubjectModal({
                     className="
                       w-full rounded-lg border
                       border-slate-200 dark:border-border-dark
-                      bg-slate-100 dark:bg-surface-input
+                      bg-slate-50 dark:bg-surface-dark
                       px-4 py-3 pr-10
                       text-slate-900 dark:text-white
                       placeholder:text-slate-400 dark:placeholder:text-text-secondary
@@ -854,7 +854,7 @@ export function SubjectModal({
                   type="button"
                   onClick={() => {
                     // TODO: Abrir modal de confirmación
-                    console.log("Eliminar materia");
+                    console.log("Eliminar curso");
                   }}
                   className="flex items-center gap-2 text-sm font-medium text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition-colors"
                 >

@@ -168,11 +168,11 @@ def join_course_by_code(user_id: str, code: str) -> CourseMembership:
     # Buscar el curso por código de invitación
     course = course_repository.get_by_invitation_code(code)
     if not course:
-        raise ValueError(f"No se encontró una materia con el código de invitación {code}")
+        raise ValueError(f"No se encontró un curso con el código de invitación {code}")
     
     # Verificar que el curso sea público
     if course.visibility != "public":
-        raise PermissionError("Las materias privadas no permiten unirse por código. Usa el enlace de invitación.")
+        raise PermissionError("Los cursos privados no permiten unirse por código. Usa el enlace de invitación.")
     
     # Verificar si ya existe membresía
     existing_membership = course_membership_repository.get_by_user_and_course(
@@ -182,7 +182,7 @@ def join_course_by_code(user_id: str, code: str) -> CourseMembership:
     if existing_membership:
         # Si ya existe y está activa, lanzar error indicando que ya es miembro
         if existing_membership.status == "active":
-            raise ValueError(f"Ya perteneces a la asignatura {course.name}")
+            raise ValueError(f"Ya perteneces al curso {course.name}")
         # Si está inactive, el usuario está vetado
         else:
             raise PermissionError("No puedes unirte a este curso. Has sido vetado.")

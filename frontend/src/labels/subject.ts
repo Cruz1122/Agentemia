@@ -1,24 +1,24 @@
 export const subjectLabels = {
   modal: {
     create: {
-      title: "Crear materia",
-      subtitle: "Define la información básica para empezar a usar esta materia.",
+      title: "Crear curso",
+      subtitle: "Define la información básica para empezar a usar este curso.",
     },
     edit: {
-      title: "Editar materia",
-      subtitle: "Actualiza la información de esta materia.",
+      title: "Editar curso",
+      subtitle: "Actualiza la información de este curso.",
     },
   },
   form: {
     basicInfo: {
       title: "Información básica",
       name: {
-        label: "Nombre de la materia",
+        label: "Nombre del curso",
         placeholder: "Arquitectura de Computadores",
         required: true,
       },
       code: {
-        label: "Código de la materia",
+        label: "Código del curso",
         placeholder: "ARQ-301",
       },
       period: {
@@ -28,13 +28,13 @@ export const subjectLabels = {
       },
       description: {
         label: "Descripción corta",
-        placeholder: "Describe brevemente la materia (ej. contenidos principales, nivel, etc.)",
+        placeholder: "Describe brevemente el curso (ej. contenidos principales, nivel, etc.)",
       },
     },
     access: {
       title: "Acceso y visibilidad",
       type: {
-        label: "Tipo de materia",
+        label: "Tipo de curso",
         private: "Privada",
         public: "Pública",
         privateHelp: "Solo se accede con enlace de invitación.",
@@ -49,7 +49,7 @@ export const subjectLabels = {
       },
       invitationLink: {
         title: "Enlace de invitación",
-        description: "Comparte este enlace para que otros puedan unirse a la materia privada.",
+        description: "Comparte este enlace para que otros puedan unirse al curso privado.",
         generate: "Generar enlace",
         regenerate: "Regenerar enlace",
         copy: "Copiar enlace",
@@ -59,11 +59,11 @@ export const subjectLabels = {
         empty: "No hay enlace generado. Haz clic en 'Generar enlace' para crear uno.",
       },
       color: {
-        label: "Color de la materia",
+        label: "Color del curso",
         optional: "(opcional)",
       },
       icon: {
-        label: "Icono de la materia",
+        label: "Icono del curso",
         optional: "(opcional)",
       },
     },
@@ -71,19 +71,19 @@ export const subjectLabels = {
       title: "Acciones avanzadas",
       expand: "Ver acciones avanzadas",
       delete: {
-        label: "Eliminar materia",
+        label: "Eliminar curso",
         warning: "Esta acción no se puede deshacer.",
       },
     },
   },
   footer: {
     create: {
-      help: "Podrás cambiar estos datos más adelante desde la configuración de la materia.",
+      help: "Podrás cambiar estos datos más adelante desde la configuración del curso.",
       cancel: "Cancelar",
-      submit: "Crear materia",
+      submit: "Crear",
     },
     edit: {
-      help: "Los cambios se aplican inmediatamente para todos los integrantes de la materia.",
+      help: "Los cambios se aplican inmediatamente para todos los integrantes del curso.",
       cancel: "Cancelar",
       submit: "Guardar cambios",
     },

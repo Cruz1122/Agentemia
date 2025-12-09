@@ -75,7 +75,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
 
-  // Función para cargar materias
+  // Función para cargar cursos
   const loadCourses = async () => {
     try {
       setLoading(true);
@@ -84,14 +84,14 @@ export default function Home() {
       const mappedSubjects = courses.map(mapCourseToSubject);
       setSubjects(mappedSubjects);
       
-      // Si hay materias y no hay período seleccionado, seleccionar el primero
+      // Si hay cursos y no hay período seleccionado, seleccionar el primero
       if (mappedSubjects.length > 0 && !selectedPeriodId) {
         const firstPeriod = mappedSubjects[0].period;
         setSelectedPeriodId(firstPeriod);
       }
     } catch (err) {
-      console.error("Error al cargar materias:", err);
-      const errorMessage = getErrorMessage(err, "No se pudieron cargar las materias. Por favor, intenta de nuevo.");
+      console.error("Error al cargar cursos:", err);
+      const errorMessage = getErrorMessage(err, "No se pudieron cargar los cursos. Por favor, intenta de nuevo.");
       setError(errorMessage);
       toast.error(errorMessage);
     } finally {
@@ -99,7 +99,7 @@ export default function Home() {
     }
   };
 
-  // Cargar materias del usuario al montar el componente
+  // Cargar cursos del usuario al montar el componente
   useEffect(() => {
     loadCourses();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -142,7 +142,7 @@ export default function Home() {
   const handleModalSubmit = async (data: SubjectFormData) => {
     try {
       if (modalMode === "create") {
-        // Crear nueva materia
+        // Crear nuevo curso
         const courseData = {
           code: data.code,
           name: data.name,
@@ -157,39 +157,39 @@ export default function Home() {
         await createCourse(courseData);
         
         // Mostrar toast de éxito
-        toast.success(`Materia "${data.name}" creada exitosamente`);
+        toast.success(`Curso "${data.name}" creado exitosamente`);
         
         // Cerrar modal primero
         setIsModalOpen(false);
         setEditingSubject(undefined);
         
-        // Recargar la lista de materias inmediatamente
+        // Recargar la lista de cursos inmediatamente
         setLoading(true);
         try {
           const courses = await getCourses();
           const mappedSubjects = courses.map(mapCourseToSubject);
           setSubjects(mappedSubjects);
           
-          // Cambiar al período de la materia recién creada
+          // Cambiar al período del curso recién creado
           setSelectedPeriodId(data.periodId);
         } catch (loadError) {
-          console.error("Error al recargar materias:", loadError);
-          toast.warning("Materia creada pero no se pudo recargar la lista");
-          setError("Materia creada pero no se pudo recargar la lista");
+          console.error("Error al recargar cursos:", loadError);
+          toast.warning("Curso creado pero no se pudo recargar la lista");
+          setError("Curso creado pero no se pudo recargar la lista");
         } finally {
           setLoading(false);
         }
       } else {
-        // TODO: Implementar edición de materia
-        console.log("Editar materia:", data);
+        // TODO: Implementar edición de curso
+        console.log("Editar curso:", data);
         setIsModalOpen(false);
         setEditingSubject(undefined);
       }
     } catch (err) {
-      console.error("Error al guardar materia:", err);
+      console.error("Error al guardar curso:", err);
       
       // Extraer mensaje de error usando el helper
-      const errorMessage = getErrorMessage(err, "Error al crear la materia. Por favor, intenta de nuevo.");
+      const errorMessage = getErrorMessage(err, "Error al crear el curso. Por favor, intenta de nuevo.");
       
       // Mostrar toast de error
       toast.error(errorMessage);
@@ -203,7 +203,7 @@ export default function Home() {
   };
 
   const handleJoinSuccess = async (coursePeriod?: string) => {
-    // Recargar la lista de materias después de unirse exitosamente
+    // Recargar la lista de cursos después de unirse exitosamente
     await loadCourses();
     
     // Cambiar al período académico correspondiente si se proporciona
@@ -223,7 +223,7 @@ export default function Home() {
         <main className="flex-1 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
             <Loader2 className="w-12 h-12 animate-spin text-primary" />
-            <p className="text-slate-600 dark:text-slate-400">Cargando materias...</p>
+            <p className="text-slate-600 dark:text-slate-400">Cargando cursos...</p>
           </div>
         </main>
       </div>
@@ -240,7 +240,7 @@ export default function Home() {
               <span className="text-3xl">⚠️</span>
             </div>
             <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
-              Error al cargar materias
+              Error al cargar cursos
             </h2>
             <p className="text-slate-600 dark:text-slate-400">{error}</p>
             <button
@@ -305,7 +305,7 @@ export default function Home() {
             ) : filteredSubjects.length === 0 && searchQuery !== "" ? (
               <div className="flex flex-col items-center justify-center h-64 text-center">
                 <p className="text-slate-600 dark:text-slate-400 text-lg">
-                  No se encontraron materias que coincidan con tu búsqueda
+                  No se encontraron cursos que coincidan con tu búsqueda
                 </p>
                 <p className="text-slate-500 dark:text-slate-500 text-sm mt-2">
                   Intenta con otros términos de búsqueda
@@ -342,7 +342,7 @@ export default function Home() {
         </div>
       </main>
 
-      {/* Modal de crear/editar asignatura */}
+      {/* Modal de crear/editar curso */}
       <SubjectModal
         isOpen={isModalOpen}
         onClose={handleModalClose}
