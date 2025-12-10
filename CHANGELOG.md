@@ -7,6 +7,18 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added - 2025-12-10
+- Añadido un endpoint para actualizar cursos existentes, permitiendo a administradores y moderadores modificar detalles del curso.
+- Integrada la funcionalidad de edición de cursos en el frontend para que los usuarios puedan modificar la información del curso de manera sencilla.
+- Mejorados los componentes de la interfaz para soportar tematización dinámica según el color del curso, logrando mayor coherencia visual en la aplicación.
+- Actualizados diversos componentes para reflejar las nuevas características de actualización de cursos, incluyendo manejo de errores y retroalimentación al usuario.
+- Refactorizados estilos y layouts para garantizar una experiencia de usuario consistente al gestionar cursos.
+- Añadido un endpoint para eliminar cursos, permitiendo solo a administradores remover cursos completamente.
+- Implementada una funcionalidad para que los usuarios puedan salir de los cursos, con transferencia automática de la titularidad al siguiente miembro activo si el creador/admin deja el curso.
+- Actualizado el servicio de cursos para manejar la transferencia de titularidad y la selección de candidatos para el nuevo propietario.
+- Mejorada la API del frontend para soportar la eliminación y salida de cursos, brindando mejor experiencia al usuario con manejo de errores apropiado.
+- Refactorizados los componentes de UI para integrar las nuevas funciones y proveer retroalimentación al usuario durante las acciones de gestión de cursos.
+
 ### Added - 2025-12-09
 - Nuevos scripts para build y lint del frontend en package.json
 - Integrado nuevo router de cursos en backend FastAPI para gestión avanzada de materias

@@ -432,3 +432,54 @@ export async function deleteMember(
   return response.json();
 }
 
+/**
+ * Elimina un curso completamente (solo admin).
+ */
+export async function deleteCourse(courseId: string): Promise<{ message: string }> {
+  const response = await fetch(`${API_BASE_URL}/courses/${courseId}`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    const { fieldErrors, generalError } = await parseServerErrors(response);
+    const errorMessage = generalError || "Error al eliminar el curso";
+    const error = new ApiError(errorMessage, fieldErrors, response.status);
+    throw error;
+  }
+
+  return response.json();
+}
+
+/**
+ * Permite que un usuario abandone su propio curso.
+ * Si es admin creador, transfiere la propiedad automáticamente.
+ */
+export interface LeaveCourseResponse {
+  message: string;
+  ownership_transferred: boolean;
+  new_owner_id?: string;
+}
+
+export async function leaveCourse(courseId: string): Promise<LeaveCourseResponse> {
+  const response = await fetch(`${API_BASE_URL}/courses/${courseId}/leave`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    const { fieldErrors, generalError } = await parseServerErrors(response);
+    const errorMessage = generalError || "Error al abandonar el curso";
+    const error = new ApiError(errorMessage, fieldErrors, response.status);
+    throw error;
+  }
+
+  return response.json();
+}
+

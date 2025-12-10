@@ -25,6 +25,7 @@ from app.api.courses.schemas import (
     MemberRoleUpdateRequest,
     MemberStatusUpdateRequest,
     MemberUpdateResponse,
+    CourseLeaveResponse,
 )
 from app.api.courses.deps import require_course_role, get_course_membership
 from app.services import course_service
@@ -825,3 +826,143 @@ async def delete_member(
     
     return {"message": "Miembro expulsado exitosamente"}
 
+
+@router.delete("/{course_id}", status_code=status.HTTP_200_OK)
+async def delete_course(
+    course_id: str,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> dict[str, str]:
+    """Elimina un curso completamente.
+    
+    Args:
+        course_id: ID del curso a eliminar.
+        current_user: Usuario autenticado.
+    
+    Returns:
+        Mensaje de confirmación.
+    
+    Raises:
+        HTTPException: Si no tiene permisos o el curso no existe.
+    """
+    # Solo admin puede eliminar el curso
+    require_course_role({"admin"}, course_id, current_user)
+    
+    # Verificar que el curso existe
+    course = course_service.get_course_by_id(course_id)
+    if not course:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Curso no encontrado",
+        )
+    
+    # Eliminar el curso y todas sus membresías
+    deleted = course_service.delete_course(course_id)
+    
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error al eliminar el curso",
+        )
+    
+    return {"message": "Curso eliminado exitosamente"}
+
+
+@router.post("/{course_id}/leave", response_model=CourseLeaveResponse, status_code=status.HTTP_200_OK)
+async def leave_course(
+    course_id: str,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> CourseLeaveResponse:
+    """Permite que un usuario abandone su propio curso.
+    
+    Si el usuario es admin y es el creador del curso, la propiedad se transfiere
+    automáticamente a otro miembro según prioridad (admin > moderator > user).
+    
+    Args:
+        course_id: ID del curso.
+        current_user: Usuario autenticado.
+    
+    Returns:
+        Mensaje de confirmación con información sobre transferencia si ocurrió.
+    
+    Raises:
+        HTTPException: Si el usuario no es miembro, no hay otros miembros para transferir, etc.
+    """
+    # Obtener el curso primero para validar que existe
+    course = course_service.get_course_by_id(course_id)
+    if not course:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Curso no encontrado",
+        )
+    
+    # Verificar que el usuario es miembro del curso (permitir incluso si está inactivo)
+    from app.repositories import course_membership_repository
+    membership = course_membership_repository.get_by_user_and_course(current_user.id, course_id)
+    
+    if not membership:
+        # Log para depuración
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.warning(
+            f"Usuario {current_user.id} intentó abandonar curso {course_id} pero no tiene membresía"
+        )
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="No perteneces a este curso",
+        )
+    
+    # Si el usuario es admin y es el creador, transferir propiedad
+    is_creator = course.created_by == current_user.id
+    is_admin = membership.role == "admin"
+    
+    if is_admin and is_creator:
+        # Buscar un nuevo propietario
+        new_owner_id = course_service.find_new_owner_candidate(course_id, current_user.id)
+        
+        if not new_owner_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="No puedes abandonar el curso. No hay otros miembros activos para transferir la propiedad.",
+            )
+        
+        # Transferir la propiedad
+        updated_course = course_service.transfer_course_ownership(course_id, new_owner_id)
+        if not updated_course:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Error al transferir la propiedad del curso",
+            )
+        
+        # Obtener información del nuevo propietario para el mensaje
+        from app.repositories import user_repository
+        new_owner = user_repository.get_by_id(new_owner_id)
+        new_owner_name = new_owner.name if new_owner else "otro miembro"
+        
+        # Eliminar la membresía del usuario actual
+        deleted = course_membership_service.delete_membership(current_user.id, course_id)
+        if not deleted:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Error al abandonar el curso",
+            )
+        
+        return CourseLeaveResponse(
+            message=f"Has abandonado el curso. La propiedad ha sido transferida a {new_owner_name}.",
+            ownership_transferred=True,
+            new_owner_id=new_owner_id,
+        )
+    else:
+        # Si no es admin creador, simplemente eliminar la membresía
+        deleted = course_membership_service.delete_membership(current_user.id, course_id)
+        
+        if not deleted:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Error al abandonar el curso",
+            )
+        
+        return CourseLeaveResponse(
+            message="Has abandonado el curso exitosamente",
+            ownership_transferred=False,
+            new_owner_id=None,
+        )

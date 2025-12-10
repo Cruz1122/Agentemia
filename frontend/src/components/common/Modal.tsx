@@ -81,27 +81,32 @@ export function Modal({
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      onMouseDown={handleOverlayMouseDown}
-      onClick={handleOverlayClick}
-    >
-      {/* Overlay */}
-      <div className="absolute inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm" />
-
-      {/* Modal */}
-      <div
-        ref={modalRef}
-        className={`
-          relative z-10 w-full ${maxWidthClasses[maxWidth]}
-          bg-white dark:bg-surface-dark
-          rounded-2xl shadow-xl
-          flex flex-col
-          max-h-[90vh]
-          ${className}
-        `}
-        onClick={(e) => e.stopPropagation()}
-      >
+    <>
+      {/* Overlay - Fixed para cubrir toda la pantalla incluso con scroll */}
+      <div 
+        className="fixed top-0 left-0 right-0 bottom-0 z-50 bg-black/50 dark:bg-black/70 backdrop-blur-sm m-0 p-0"
+        style={{ margin: 0, padding: 0 }}
+        onMouseDown={handleOverlayMouseDown}
+        onClick={handleOverlayClick}
+      />
+      
+      {/* Modal Container */}
+      <div className="fixed top-0 left-0 right-0 bottom-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+      
+        {/* Modal */}
+        <div
+          ref={modalRef}
+          className={`
+            relative z-10 w-full ${maxWidthClasses[maxWidth]}
+            bg-white dark:bg-surface-dark
+            rounded-2xl shadow-xl
+            flex flex-col
+            max-h-[90vh]
+            pointer-events-auto
+            ${className}
+          `}
+          onClick={(e) => e.stopPropagation()}
+        >
         {/* Header */}
         {(title || subtitle) && (
           <div className="flex items-start justify-between px-6 md:px-8 pt-6 md:pt-8 pb-4 border-b border-slate-200 dark:border-border-dark">
@@ -137,8 +142,9 @@ export function Modal({
             {footer}
           </div>
         )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

@@ -151,6 +151,67 @@ def update_course(course_id: str, data: CourseCreateRequest) -> Course | None:
     return course_repository.update(course)
 
 
+def transfer_course_ownership(course_id: str, new_owner_id: str) -> Course | None:
+    """Transfiere la propiedad de un curso a otro usuario.
+
+    Args:
+        course_id: ID del curso.
+        new_owner_id: ID del nuevo propietario.
+
+    Returns:
+        Course actualizado o None si no existe.
+
+    Raises:
+        ValueError: Si el nuevo propietario no es miembro del curso.
+    """
+    course = course_repository.get_by_id(course_id)
+    if not course:
+        return None
+    
+    # Verificar que el nuevo propietario es miembro del curso
+    membership = course_membership_repository.get_by_user_and_course(new_owner_id, course_id)
+    if not membership or membership.status != "active":
+        raise ValueError("El nuevo propietario debe ser un miembro activo del curso")
+    
+    # Actualizar el campo created_by
+    course.created_by = new_owner_id
+    course.updated_at = datetime.now(timezone.utc)
+    
+    return course_repository.update(course)
+
+
+def find_new_owner_candidate(course_id: str, exclude_user_id: str) -> str | None:
+    """Encuentra un candidato para ser el nuevo propietario del curso.
+    
+    Prioridad: admin > moderator > user (primer miembro encontrado de cada rol).
+    
+    Args:
+        course_id: ID del curso.
+        exclude_user_id: ID del usuario a excluir (el que está abandonando).
+    
+    Returns:
+        ID del candidato o None si no hay otros miembros activos.
+    """
+    memberships = course_membership_repository.get_by_course_id(course_id)
+    
+    # Filtrar solo miembros activos y excluir al usuario que está abandonando
+    active_memberships = [
+        m for m in memberships 
+        if m.status == "active" and m.user_id != exclude_user_id
+    ]
+    
+    if not active_memberships:
+        return None
+    
+    # Buscar por prioridad: admin > moderator > user
+    for role in ["admin", "moderator", "user"]:
+        for membership in active_memberships:
+            if membership.role == role:
+                return membership.user_id
+    
+    return None
+
+
 def delete_course(course_id: str) -> bool:
     """Elimina un curso y todas sus membresías.
 

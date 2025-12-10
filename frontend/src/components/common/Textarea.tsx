@@ -9,6 +9,7 @@ export function Textarea({
   label,
   error,
   className = "",
+  disabled,
   ...props
 }: Readonly<TextareaProps>) {
   const baseClasses = `
@@ -23,11 +24,12 @@ export function Textarea({
     transition-colors
     resize-none
     ${error ? "border-red-500 dark:border-red-500" : ""}
+    ${disabled ? "cursor-not-allowed opacity-60" : ""}
     ${className}
   `;
 
   const textarea = (
-    <textarea className={baseClasses} {...props} />
+    <textarea className={baseClasses} disabled={disabled} {...props} />
   );
 
   if (label) {

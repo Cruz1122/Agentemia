@@ -235,3 +235,11 @@ class MemberUpdateResponse(BaseModel):
 
     message: str
     membership: CourseMembershipResponse
+
+
+class CourseLeaveResponse(BaseModel):
+    """Respuesta al abandonar un curso."""
+
+    message: str
+    ownership_transferred: bool
+    new_owner_id: str | None = None
