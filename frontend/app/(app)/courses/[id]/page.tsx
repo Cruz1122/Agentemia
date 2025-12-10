@@ -1,16 +1,25 @@
 "use client";
 
+import { useParams } from "next/navigation";
 import { Plus, Calendar, TrendingUp, CalendarCog, CalendarX, ArrowRight } from "lucide-react";
 import { courseLabels } from "@/labels/course";
 import { useCourseTheme } from "@/contexts/CourseThemeContext";
+import { useCourseData } from "@/hooks/useCourseData";
+import { CourseDetailsInfo } from "@/components/course/CourseDetailsInfo";
 
 export default function CoursePage() {
+  const params = useParams();
+  const courseId = params.id as string;
+  const { courseData } = useCourseData(courseId);
   const { color } = useCourseTheme();
   const courseColor = color || "#6366f1"; // Fallback a primary
 
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
       <div className="max-w-[1200px] mx-auto">
+        {/* Course Details Info - Before PIAA */}
+        {courseData && <CourseDetailsInfo courseData={courseData} />}
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               {/* Left Column (65%) */}
               <div className="lg:col-span-8 flex flex-col gap-6">

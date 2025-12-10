@@ -2,6 +2,7 @@ export const courseLabels = {
   header: {
     period: "Período",
     role: "Rol",
+    inactive: "Inactivo",
   },
   errors: {
     forbidden: {
@@ -104,6 +105,16 @@ export const courseLabels = {
       public: "Pública",
       private: "Privada",
     },
+  },
+  details: {
+    description: "Descripción del curso",
+    objectives: "Objetivos",
+    professors: "Profesor(es)",
+    visibility: "Visibilidad",
+    metrics: "Métricas",
+    membersCount: "Total de miembros",
+    noObjectives: "No se han definido objetivos para este curso",
+    noProfessors: "No hay profesores asignados",
   },
   loading: {
     message: "Cargando información del curso...",

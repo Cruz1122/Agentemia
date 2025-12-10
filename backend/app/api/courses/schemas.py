@@ -190,6 +190,13 @@ class CourseMemberCounts(BaseModel):
     user: int = 0
 
 
+class CourseProfessorResponse(BaseModel):
+    """Respuesta con datos de un profesor del curso."""
+
+    name: str
+    email: str
+
+
 class CourseSummaryResponse(BaseModel):
     """Respuesta con resumen de un curso para la vista de detalle."""
 
@@ -198,6 +205,8 @@ class CourseSummaryResponse(BaseModel):
     period: str
     visibility: Literal["public", "private"]
     user_role: Literal["user", "moderator", "admin"]
+    objectives: str | None = None
+    professors: list[CourseProfessorResponse] = []
     member_counts: CourseMemberCounts | None = None
 
 

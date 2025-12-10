@@ -22,6 +22,7 @@ from app.api.courses.schemas import (
     CourseMemberCounts,
     CourseMemberResponse,
     CourseMembersResponse,
+    CourseProfessorResponse,
     MemberRoleUpdateRequest,
     MemberStatusUpdateRequest,
     MemberUpdateResponse,
@@ -137,12 +138,30 @@ async def get_course_summary(
         user=member_counts_dict.get("user", 0),
     )
     
+    # Obtener profesores (miembros con rol admin o moderator y status active)
+    members_data = course_membership_service.get_course_members_with_user_data(course_id)
+    professors = []
+    for member_membership, user in members_data:
+        if (
+            user
+            and member_membership.status == "active"
+            and member_membership.role in {"admin", "moderator"}
+        ):
+            professors.append(
+                CourseProfessorResponse(
+                    name=user.name,
+                    email=user.email,
+                )
+            )
+    
     return CourseSummaryResponse(
         name=course.name,
         description=course.description,
         period=course.period,
         visibility=course.visibility,
         user_role=membership.role,
+        objectives=course.objectives,
+        professors=professors,
         member_counts=member_counts,
     )
 

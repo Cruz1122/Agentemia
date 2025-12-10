@@ -15,10 +15,14 @@ import {
   Rocket,
   Settings,
   ChevronLeft,
+  Eye,
+  EyeOff,
+  Users,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { homeLabels } from "@/labels/home";
 import { courseLabels } from "@/labels/course";
+import { CourseMemberCounts } from "@/lib/api/courses";
 
 type UserRole = "user" | "moderator" | "admin";
 
@@ -31,6 +35,8 @@ interface CourseHeaderProps {
   onViewDetails?: () => void;
   color?: string | null;
   icon?: string | null;
+  visibility?: "public" | "private";
+  memberCounts?: CourseMemberCounts | null;
 }
 
 const getRoleIcon = (role: UserRole): LucideIcon => {
@@ -67,6 +73,8 @@ export function CourseHeader({
   onViewDetails,
   color,
   icon,
+  visibility,
+  memberCounts,
 }: Readonly<CourseHeaderProps>) {
   const getRoleLabel = (role: UserRole) => {
     return homeLabels.membershipRoles[role] || role;
@@ -155,6 +163,49 @@ export function CourseHeader({
           <div className="flex h-7 sm:h-8 shrink-0 items-center justify-center gap-x-2 rounded-lg border border-white/20 bg-white/10 pl-2 pr-2.5 sm:pr-3 backdrop-blur">
             <p className="text-white text-xs font-medium leading-normal">{courseLabels.header.period}: {period}</p>
           </div>
+          {/* Visibilidad */}
+          {visibility && (
+            <div className="group relative flex h-7 sm:h-8 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 px-2.5 sm:px-3 backdrop-blur cursor-help">
+              {visibility === "public" ? (
+                <Eye className="text-white" size={16} />
+              ) : (
+                <EyeOff className="text-white" size={16} />
+              )}
+              <span className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 px-3 py-1.5 text-xs font-medium text-white bg-black/95 backdrop-blur-sm rounded-lg whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none z-50 shadow-lg">
+                {courseLabels.details.visibility}: {visibility === "public" ? courseLabels.info.visibility.public : courseLabels.info.visibility.private}
+                <span className="absolute left-1/2 -translate-x-1/2 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-black/95"></span>
+              </span>
+            </div>
+          )}
+          {/* Métricas - Total de miembros */}
+          {memberCounts && (
+            <div className="group relative flex h-7 sm:h-8 shrink-0 items-center justify-center gap-x-1.5 rounded-lg border border-white/20 bg-white/10 pl-2 pr-2.5 sm:pr-3 backdrop-blur cursor-help">
+              <Users className="text-white" size={16} />
+              <p className="text-white text-xs font-medium leading-normal">
+                {(memberCounts.admin || 0) + (memberCounts.moderator || 0) + (memberCounts.user || 0)}
+              </p>
+              <span className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 px-3 py-2 text-xs font-medium text-white bg-black/95 backdrop-blur-sm rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none z-50 shadow-lg w-[220px] text-left">
+                <div className="flex flex-col gap-1">
+                  <span className="font-semibold text-center">{courseLabels.details.metrics}</span>
+                  <div className="flex flex-col gap-0.5 text-white/90">
+                    <div className="flex justify-between">
+                      <span>{courseLabels.members.admins}:</span>
+                      <span className="font-semibold">{memberCounts.admin || 0}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>{courseLabels.members.moderators}:</span>
+                      <span className="font-semibold">{memberCounts.moderator || 0}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>{courseLabels.members.students}:</span>
+                      <span className="font-semibold">{memberCounts.user || 0}</span>
+                    </div>
+                  </div>
+                </div>
+                <span className="absolute left-1/2 -translate-x-1/2 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-black/95"></span>
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </div>

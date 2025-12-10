@@ -20,6 +20,7 @@ class Course:
     period: str
     visibility: Literal["public", "private"]
     created_by: str
+    objectives: str | None = None
     invitation_code: str | None = None
     invitation_token: str | None = None
     color: str | None = None
@@ -45,6 +46,7 @@ class Course:
             period=data["period"],
             visibility=data.get("visibility", "private"),
             created_by=data["created_by"],
+            objectives=data.get("objectives"),
             invitation_code=data.get("invitation_code"),
             invitation_token=data.get("invitation_token"),
             color=data.get("color"),
@@ -70,6 +72,8 @@ class Course:
             "visibility": self.visibility,
             "created_by": self.created_by,
         }
+        if self.objectives is not None:
+            data["objectives"] = self.objectives
         if self.invitation_code is not None:
             data["invitation_code"] = self.invitation_code
         if self.invitation_token is not None:
@@ -95,6 +99,7 @@ class Course:
         period: str,
         created_by: str,
         visibility: Literal["public", "private"] = "private",
+        objectives: str | None = None,
         invitation_code: str | None = None,
         invitation_token: str | None = None,
         color: str | None = None,
@@ -109,6 +114,7 @@ class Course:
             period: Período académico.
             created_by: ID del usuario creador.
             visibility: Visibilidad del curso (public/private).
+            objectives: Objetivos del curso opcionales.
             invitation_code: Código de invitación opcional.
             color: Color opcional para el curso.
             icon: Icono opcional para el curso.
@@ -125,6 +131,7 @@ class Course:
             period=period,
             visibility=visibility,
             created_by=created_by,
+            objectives=objectives,
             invitation_code=invitation_code,
             invitation_token=invitation_token,
             color=color,

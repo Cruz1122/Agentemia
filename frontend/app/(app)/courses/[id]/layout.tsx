@@ -79,6 +79,8 @@ export default function CourseLayout({
           status="active"
           color={courseColor}
           icon={courseIcon}
+          visibility={courseData.visibility}
+          memberCounts={courseData.member_counts}
         />
 
         {/* Tabs Section - Global */}

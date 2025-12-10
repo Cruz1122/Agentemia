@@ -127,12 +127,19 @@ export interface CourseMemberCounts {
   user: number;
 }
 
+export interface CourseProfessorResponse {
+  name: string;
+  email: string;
+}
+
 export interface CourseSummaryResponse {
   name: string;
   description: string;
   period: string;
   visibility: "public" | "private";
   user_role: "user" | "moderator" | "admin";
+  objectives?: string | null;
+  professors: CourseProfessorResponse[];
   member_counts: CourseMemberCounts | null;
 }
 
