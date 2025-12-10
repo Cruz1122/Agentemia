@@ -12,7 +12,7 @@ import { JoinCourseModal } from "@/components/subject/JoinCourseModal";
 import { Subject, Period, SubjectFormData } from "@/types/subject";
 import { Plus, Loader2 } from "lucide-react";
 import { homeLabels } from "@/labels/home";
-import { getCourses, createCourse, CourseWithMembershipResponse } from "@/lib/api/courses";
+import { getCourses, createCourse, updateCourse, CourseWithMembershipResponse } from "@/lib/api/courses";
 import { useToast } from "@/hooks/useToast";
 import { getErrorMessage } from "@/utils/errorMessages";
 
@@ -298,10 +298,42 @@ export default function Home() {
           setLoading(false);
         }
       } else {
-        // TODO: Implementar edición de curso
-        console.log("Editar curso:", data);
+        if (!editingSubject) {
+          throw new Error("No hay curso seleccionado para editar.");
+        }
+
+        const courseData = {
+          code: data.code,
+          name: data.name,
+          description: data.description || "",
+          period: data.periodId,
+          visibility: data.isPublic ? ("public" as const) : ("private" as const),
+          invitation_code: data.invitationCode || null,
+          color: data.color || null,
+          icon: data.icon || null,
+        };
+
+        await updateCourse(editingSubject.id, courseData);
+
+        toast.success(`Curso "${data.name}" actualizado exitosamente`);
+
         setIsModalOpen(false);
         setEditingSubject(undefined);
+
+        // Recargar la lista para reflejar los cambios
+        setLoading(true);
+        try {
+          const courses = await getCourses();
+          const mappedSubjects = courses.map(mapCourseToSubject);
+          setSubjects(mappedSubjects);
+          setSelectedPeriodId(data.periodId);
+        } catch (loadError) {
+          console.error("Error al recargar cursos:", loadError);
+          toast.warning("Curso actualizado pero no se pudo recargar la lista");
+          setError("Curso actualizado pero no se pudo recargar la lista");
+        } finally {
+          setLoading(false);
+        }
       }
     } catch (err) {
       console.error("Error al guardar curso:", err);

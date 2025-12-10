@@ -182,6 +182,32 @@ export async function createCourse(data: CourseCreateRequest): Promise<CourseRes
 }
 
 /**
+ * Actualiza un curso existente.
+ */
+export async function updateCourse(
+  courseId: string,
+  data: CourseCreateRequest
+): Promise<CourseResponse> {
+  const response = await fetch(`${API_BASE_URL}/courses/${courseId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    const { fieldErrors, generalError } = await parseServerErrors(response);
+    const errorMessage = generalError || "Error al actualizar el curso";
+    const error = new ApiError(errorMessage, fieldErrors, response.status);
+    throw error;
+  }
+
+  return response.json();
+}
+
+/**
  * Permite a un usuario unirse a un curso usando su código.
  */
 export async function joinCourse(code: string): Promise<CourseJoinResponse> {

@@ -233,6 +233,49 @@ async def create_course(
     )
 
 
+@router.put("/{course_id}", response_model=CourseResponse)
+async def update_course(
+    course_id: str,
+    data: CourseCreateRequest,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> CourseResponse:
+    """Actualiza un curso existente.
+
+    Args:
+        course_id: ID del curso a actualizar.
+        data: Nuevos datos del curso.
+        current_user: Usuario autenticado.
+
+    Returns:
+        Datos del curso actualizado.
+    """
+    # Solo admins o moderadores pueden editar
+    require_course_role({"admin", "moderator"}, course_id, current_user)
+
+    course = course_service.update_course(course_id, data)
+    if not course:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Curso no encontrado",
+        )
+
+    return CourseResponse(
+        id=course.id,
+        code=course.code,
+        name=course.name,
+        description=course.description,
+        period=course.period,
+        visibility=course.visibility,
+        created_by=course.created_by,
+        invitation_code=course.invitation_code,
+        invitation_token=course.invitation_token,
+        color=course.color,
+        icon=course.icon,
+        created_at=course.created_at,
+        updated_at=course.updated_at,
+    )
+
+
 @router.post("/join", response_model=CourseJoinResponse, status_code=status.HTTP_200_OK)
 async def join_course(
     data: CourseJoinRequest,

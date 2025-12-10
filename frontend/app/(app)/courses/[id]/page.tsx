@@ -2,8 +2,12 @@
 
 import { Plus, Calendar, TrendingUp, CalendarCog, CalendarX, ArrowRight } from "lucide-react";
 import { courseLabels } from "@/labels/course";
+import { useCourseTheme } from "@/contexts/CourseThemeContext";
 
 export default function CoursePage() {
+  const { color } = useCourseTheme();
+  const courseColor = color || "#6366f1"; // Fallback a primary
+
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
       <div className="max-w-[1200px] mx-auto">
@@ -11,13 +15,37 @@ export default function CoursePage() {
               {/* Left Column (65%) */}
               <div className="lg:col-span-8 flex flex-col gap-6">
                 {/* Empty State Hero Card */}
-                <div className="bg-[#2e2839] rounded-xl p-6 sm:p-8 border border-[#443b54] flex flex-col sm:flex-row gap-6 sm:gap-8 items-center relative overflow-hidden group hover:border-primary/30 transition-colors">
+                <div
+                  className="rounded-xl p-6 sm:p-8 border flex flex-col sm:flex-row gap-6 sm:gap-8 items-center relative overflow-hidden group transition-colors"
+                  style={{
+                    background: color
+                      ? `linear-gradient(135deg, ${color}15 0%, ${color}08 50%, #2e2839 100%)`
+                      : "#2e2839",
+                    borderColor: color ? `${color}40` : "#443b54",
+                  }}
+                >
                   {/* Abstract Background Decoration */}
-                  <div className="absolute -right-20 -top-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl pointer-events-none group-hover:bg-primary/20 transition-all duration-500"></div>
+                  <div
+                    className="absolute -right-20 -top-20 w-64 h-64 rounded-full blur-3xl pointer-events-none transition-all duration-500"
+                    style={{
+                      backgroundColor: color ? `${color}20` : "rgba(99, 102, 241, 0.1)",
+                    }}
+                  ></div>
                   
                   {/* Illustration Placeholder */}
-                  <div className="shrink-0 w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-background-dark border-4 border-[#443b54] flex items-center justify-center shadow-xl z-10">
-                    <CalendarCog className="text-primary opacity-80" size={48} />
+                  <div
+                    className="shrink-0 w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-background-dark border-4 flex items-center justify-center shadow-xl z-10"
+                    style={{
+                      borderColor: color ? `${color}60` : "#443b54",
+                    }}
+                  >
+                    <CalendarCog
+                      style={{
+                        color: color || "#6366f1",
+                        opacity: 0.8,
+                      }}
+                      size={48}
+                    />
                   </div>
                   
                   <div className="flex flex-col items-center sm:items-start text-center sm:text-left z-10 flex-1">
@@ -28,7 +56,19 @@ export default function CoursePage() {
                       {courseLabels.home.emptyStudyPlan.description}
                     </p>
                     <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-                      <button className="bg-primary hover:bg-primary-hover text-white font-semibold py-2.5 px-5 rounded-lg shadow-lg shadow-primary/25 transition-all flex items-center justify-center gap-2 text-sm">
+                      <button
+                        className="text-white font-semibold py-2.5 px-5 rounded-lg shadow-lg transition-all flex items-center justify-center gap-2 text-sm"
+                        style={{
+                          backgroundColor: courseColor,
+                          boxShadow: `0 10px 15px -3px ${courseColor}25`,
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.opacity = "0.9";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.opacity = "1";
+                        }}
+                      >
                         <Plus className="w-4 h-4" />
                         {courseLabels.home.emptyStudyPlan.createButton}
                       </button>
@@ -59,9 +99,17 @@ export default function CoursePage() {
               {/* Right Column (35%) */}
               <div className="lg:col-span-4 flex flex-col gap-6">
                 {/* Quick Status Widget */}
-                <div className="bg-[#2e2839] rounded-xl p-5 border border-[#443b54] flex flex-col gap-4 hover:border-primary/30 transition-colors">
+                <div
+                  className="rounded-xl p-5 border flex flex-col gap-4 transition-colors"
+                  style={{
+                    background: color
+                      ? `linear-gradient(135deg, ${color}10 0%, #2e2839 100%)`
+                      : "#2e2839",
+                    borderColor: color ? `${color}40` : "#443b54",
+                  }}
+                >
                   <h4 className="text-white text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center gap-2">
-                    <TrendingUp className="text-primary" size={16} />
+                    <TrendingUp style={{ color: courseColor }} size={16} />
                     {courseLabels.home.quickStatus.title}
                   </h4>
 
@@ -72,17 +120,35 @@ export default function CoursePage() {
                       <span className="text-white">0%</span>
                     </div>
                     <div className="w-full bg-background-dark rounded-full h-2 overflow-hidden">
-                      <div className="bg-primary h-2 rounded-full transition-all" style={{ width: "2%" }}></div>
+                      <div
+                        className="h-2 rounded-full transition-all"
+                        style={{
+                          backgroundColor: courseColor,
+                          width: "2%",
+                        }}
+                      ></div>
                     </div>
                   </div>
 
                   {/* Stats Grid */}
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="bg-background-dark p-3 rounded-lg border border-[#443b54]/50 hover:border-[#443b54] transition-colors">
+                    <div
+                      className="p-3 rounded-lg border transition-colors"
+                      style={{
+                        backgroundColor: color ? `${color}05` : "#0f0d15",
+                        borderColor: color ? `${color}30` : "#443b54",
+                      }}
+                    >
                       <span className="block text-xl sm:text-2xl font-bold text-white">0</span>
                       <span className="text-xs text-[#a79db9] mt-1 block">{courseLabels.home.quickStatus.pendingSessions}</span>
                     </div>
-                    <div className="bg-background-dark p-3 rounded-lg border border-[#443b54]/50 hover:border-[#443b54] transition-colors">
+                    <div
+                      className="p-3 rounded-lg border transition-colors"
+                      style={{
+                        backgroundColor: color ? `${color}05` : "#0f0d15",
+                        borderColor: color ? `${color}30` : "#443b54",
+                      }}
+                    >
                       <span className="block text-xl sm:text-2xl font-bold text-white">--</span>
                       <span className="text-xs text-[#a79db9] mt-1 block">{courseLabels.home.quickStatus.nextMilestone}</span>
                     </div>
@@ -92,15 +158,38 @@ export default function CoursePage() {
                   <div className="flex flex-col gap-2">
                     <span className="text-xs text-[#a79db9] font-medium">{courseLabels.home.quickStatus.priorityAreas}</span>
                     <div className="flex flex-wrap gap-2">
-                      <span className="px-2.5 py-1 bg-primary/20 text-primary text-xs rounded-md border border-primary/30">Memoria Caché</span>
+                      <span
+                        className="px-2.5 py-1 text-xs rounded-md border"
+                        style={{
+                          backgroundColor: color ? `${color}20` : "rgba(99, 102, 241, 0.2)",
+                          color: courseColor,
+                          borderColor: color ? `${color}30` : "rgba(99, 102, 241, 0.3)",
+                        }}
+                      >
+                        Memoria Caché
+                      </span>
                       <span className="px-2.5 py-1 bg-[#443b54] text-[#a79db9] text-xs rounded-md border border-[#564d6a]">Pipeline</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Upcoming Events Widget */}
-                <div className="bg-[#2e2839] rounded-xl border border-[#443b54] overflow-hidden flex flex-col hover:border-primary/30 transition-colors">
-                  <div className="p-4 sm:p-5 border-b border-[#443b54] bg-[#282333]">
+                <div
+                  className="rounded-xl border overflow-hidden flex flex-col transition-colors"
+                  style={{
+                    background: color
+                      ? `linear-gradient(135deg, ${color}10 0%, #2e2839 100%)`
+                      : "#2e2839",
+                    borderColor: color ? `${color}40` : "#443b54",
+                  }}
+                >
+                  <div
+                    className="p-4 sm:p-5 border-b"
+                    style={{
+                      backgroundColor: color ? `${color}15` : "#282333",
+                      borderColor: color ? `${color}40` : "#443b54",
+                    }}
+                  >
                     <h4 className="text-white text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center gap-2">
                       <Calendar className="text-[#a79db9]" size={16} />
                       {courseLabels.home.upcomingEvents.title}
@@ -115,8 +204,19 @@ export default function CoursePage() {
                     </div>
                   </div>
 
-                  <div className="p-3 bg-[#231f2d] border-t border-[#443b54]">
-                    <button className="w-full flex items-center justify-center gap-2 text-primary hover:text-white text-xs font-bold uppercase tracking-wider py-2 transition-colors">
+                  <div
+                    className="p-3 border-t"
+                    style={{
+                      backgroundColor: color ? `${color}08` : "#231f2d",
+                      borderColor: color ? `${color}40` : "#443b54",
+                    }}
+                  >
+                    <button
+                      className="w-full flex items-center justify-center gap-2 hover:text-white text-xs font-bold uppercase tracking-wider py-2 transition-colors"
+                      style={{
+                        color: courseColor,
+                      }}
+                    >
                       {courseLabels.home.upcomingEvents.seeAll}
                       <ArrowRight size={14} />
                     </button>

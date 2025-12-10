@@ -5,6 +5,7 @@ import { CourseMemberResponse } from "@/lib/api/courses";
 import { getInitials, getAvatarColor, formatRelativeTime } from "@/utils/memberUtils";
 import { MemberStatusBadge } from "./MemberStatusBadge";
 import { courseLabels } from "@/labels/course";
+import { useCourseTheme } from "@/contexts/CourseThemeContext";
 
 interface MemberRowProps {
   member: CourseMemberResponse;
@@ -31,10 +32,20 @@ export function MemberRow({
     return courseLabels.members.roles.user;
   };
 
+  const { color } = useCourseTheme();
+  const courseColor = color || "#6366f1"; // Fallback a primary
+
   const getRoleBadge = () => {
     if (member.role === "admin" || member.role === "moderator") {
       return (
-        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary/20 text-primary border border-primary/20">
+        <span
+          className="px-2 py-0.5 rounded text-[10px] font-bold border"
+          style={{
+            backgroundColor: color ? `${color}20` : "rgba(99, 102, 241, 0.2)",
+            color: courseColor,
+            borderColor: color ? `${color}30` : "rgba(99, 102, 241, 0.3)",
+          }}
+        >
           {getRoleLabel()}
         </span>
       );

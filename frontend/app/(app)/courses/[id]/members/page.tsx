@@ -16,12 +16,15 @@ import { InvitationModal } from "@/components/course/InvitationModal";
 import { exportMembersToExcel } from "@/utils/exportMembers";
 import { getInitials, getAvatarColor, formatRelativeTime } from "@/utils/memberUtils";
 import { useToast } from "@/hooks/useToast";
+import { useCourseTheme } from "@/contexts/CourseThemeContext";
 
 export default function CourseMembersPage() {
   const params = useParams();
   const courseId = params.id as string;
   const { courseData, courseDetails, isLoading: isLoadingCourse } = useCourseData(courseId);
   const toast = useToast();
+  const { color } = useCourseTheme();
+  const courseColor = color || "#6366f1"; // Fallback a primary
   
   const [members, setMembers] = useState<CourseMemberResponse[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -167,7 +170,16 @@ export default function CourseMembersPage() {
             <p className="text-slate-400">{errorMessage}</p>
             <button
               onClick={loadMembers}
-              className="mt-4 px-6 py-2 bg-primary hover:bg-primary-hover text-white rounded-lg transition-colors"
+              className="mt-4 px-6 py-2 text-white rounded-lg transition-colors"
+              style={{
+                backgroundColor: courseColor,
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.opacity = "0.9";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.opacity = "1";
+              }}
             >
               Reintentar
             </button>
@@ -208,9 +220,24 @@ export default function CourseMembersPage() {
                       </span>
                     </h3>
                   </div>
-                  <div className="bg-[#2e2839] rounded-xl border border-[#443b54] overflow-hidden">
+                  <div
+                    className="rounded-xl border overflow-hidden"
+                    style={{
+                      background: color
+                        ? `linear-gradient(135deg, ${color}10 0%, #2e2839 100%)`
+                        : "#2e2839",
+                      borderColor: color ? `${color}40` : "#443b54",
+                    }}
+                  >
                     {professors.map((member) => (
-                      <div key={member.user_id} className="flex items-center justify-between gap-4 border-b border-[#443b54]/50 last:border-0">
+                      <div
+                        key={member.user_id}
+                        className="flex items-center justify-between gap-4 last:border-0"
+                        style={{
+                          borderBottomColor: color ? `${color}30` : "#443b54",
+                          borderBottomWidth: "1px",
+                        }}
+                      >
                         <div className="flex-1">
                           <MemberRow
                             member={member}
@@ -256,14 +283,36 @@ export default function CourseMembersPage() {
                 </div>
 
                 {students.length === 0 ? (
-                  <div className="bg-[#2e2839] rounded-xl border border-[#443b54] p-8 flex flex-col items-center justify-center gap-3 text-center min-h-[200px]">
+                  <div
+                    className="rounded-xl border p-8 flex flex-col items-center justify-center gap-3 text-center min-h-[200px]"
+                    style={{
+                      background: color
+                        ? `linear-gradient(135deg, ${color}08 0%, #2e2839 100%)`
+                        : "#2e2839",
+                      borderColor: color ? `${color}40` : "#443b54",
+                    }}
+                  >
                     <p className="text-[#a79db9] text-sm">{courseLabels.members.noMembers}</p>
                   </div>
                 ) : (
                   <>
-                    <div className="bg-[#2e2839] rounded-xl border border-[#443b54] overflow-hidden">
+                    <div
+                      className="rounded-xl border overflow-hidden"
+                      style={{
+                        background: color
+                          ? `linear-gradient(135deg, ${color}10 0%, #2e2839 100%)`
+                          : "#2e2839",
+                        borderColor: color ? `${color}40` : "#443b54",
+                      }}
+                    >
                       {/* Desktop Header */}
-                      <div className="hidden md:grid grid-cols-12 gap-4 px-4 py-3 bg-[#1e1b29] border-b border-[#443b54] text-xs font-bold text-[#a79db9] uppercase tracking-wider rounded-t-xl">
+                      <div
+                        className="hidden md:grid grid-cols-12 gap-4 px-4 py-3 border-b text-xs font-bold text-[#a79db9] uppercase tracking-wider rounded-t-xl"
+                        style={{
+                          backgroundColor: color ? `${color}15` : "#1e1b29",
+                          borderBottomColor: color ? `${color}40` : "#443b54",
+                        }}
+                      >
                         <div className="col-span-5">Estudiante</div>
                         <div className="col-span-3">Estado</div>
                         <div className="col-span-3">Último acceso</div>
@@ -279,7 +328,19 @@ export default function CourseMembersPage() {
                         return (
                           <div
                             key={member.user_id}
-                            className="p-4 md:py-3 md:px-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center border-b border-[#443b54]/50 last:border-0 hover:bg-[#362f43] transition-colors group"
+                            className="p-4 md:py-3 md:px-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center last:border-0 transition-colors group"
+                            style={{
+                              borderBottomColor: color ? `${color}30` : "#443b54",
+                              borderBottomWidth: "1px",
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.backgroundColor = color
+                                ? `${color}15`
+                                : "#362f43";
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.backgroundColor = "transparent";
+                            }}
                           >
                             <div className="col-span-1 md:col-span-5 flex items-center gap-3 sm:gap-4">
                               <div
@@ -328,14 +389,56 @@ export default function CourseMembersPage() {
                           <button
                             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                             disabled={currentPage === 1}
-                            className="px-4 py-2 rounded-lg border border-[#443b54] bg-[#2e2839] text-[#a79db9] text-sm hover:text-white hover:bg-[#362f43] hover:border-[#443b54] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="px-4 py-2 rounded-lg border text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            style={{
+                              backgroundColor: color ? `${color}10` : "#2e2839",
+                              borderColor: color ? `${color}40` : "#443b54",
+                              color: "#a79db9",
+                            }}
+                            onMouseEnter={(e) => {
+                              if (!e.currentTarget.disabled) {
+                                e.currentTarget.style.color = "white";
+                                e.currentTarget.style.backgroundColor = color
+                                  ? `${color}20`
+                                  : "#362f43";
+                              }
+                            }}
+                            onMouseLeave={(e) => {
+                              if (!e.currentTarget.disabled) {
+                                e.currentTarget.style.color = "#a79db9";
+                                e.currentTarget.style.backgroundColor = color
+                                  ? `${color}10`
+                                  : "#2e2839";
+                              }
+                            }}
                           >
                             Anterior
                           </button>
                           <button
                             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                             disabled={currentPage === totalPages}
-                            className="px-4 py-2 rounded-lg border border-[#443b54] bg-[#2e2839] text-[#a79db9] text-sm hover:text-white hover:bg-[#362f43] hover:border-[#443b54] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="px-4 py-2 rounded-lg border text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            style={{
+                              backgroundColor: color ? `${color}10` : "#2e2839",
+                              borderColor: color ? `${color}40` : "#443b54",
+                              color: "#a79db9",
+                            }}
+                            onMouseEnter={(e) => {
+                              if (!e.currentTarget.disabled) {
+                                e.currentTarget.style.color = "white";
+                                e.currentTarget.style.backgroundColor = color
+                                  ? `${color}20`
+                                  : "#362f43";
+                              }
+                            }}
+                            onMouseLeave={(e) => {
+                              if (!e.currentTarget.disabled) {
+                                e.currentTarget.style.color = "#a79db9";
+                                e.currentTarget.style.backgroundColor = color
+                                  ? `${color}10`
+                                  : "#2e2839";
+                              }
+                            }}
                           >
                             Siguiente
                           </button>

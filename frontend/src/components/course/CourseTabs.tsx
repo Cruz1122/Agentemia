@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Book, Calendar, Users, Settings } from "lucide-react";
 import { courseLabels } from "@/labels/course";
+import { useCourseTheme } from "@/contexts/CourseThemeContext";
 
 interface CourseTabsProps {
   courseId: string;
@@ -21,6 +22,8 @@ const tabs = [
 export function CourseTabs({ courseId, currentTab }: CourseTabsProps) {
   const pathname = usePathname();
   const basePath = `/courses/${courseId}`;
+  const { color } = useCourseTheme();
+  const courseColor = color || "#6366f1"; // Fallback a primary
 
   // Determinar el tab activo basado en la ruta actual
   const getActiveTab = () => {
@@ -47,11 +50,19 @@ export function CourseTabs({ courseId, currentTab }: CourseTabsProps) {
             href={href}
             className={`flex items-center justify-center gap-2 border-b-[3px] ${
               isActive
-                ? "border-b-primary text-white"
+                ? "text-white"
                 : "border-b-transparent text-[#a79db9] hover:text-white hover:border-b-[#443b54]"
             } pb-3 pt-3 px-1 min-w-fit transition-colors whitespace-nowrap`}
+            style={{
+              borderBottomColor: isActive ? courseColor : undefined,
+            }}
           >
-            <Icon className={`${isActive ? "text-primary" : "text-[#a79db9]"} w-4 h-4 sm:w-5 sm:h-5`} />
+            <Icon
+              className={`w-4 h-4 sm:w-5 sm:h-5`}
+              style={{
+                color: isActive ? courseColor : "#a79db9",
+              }}
+            />
             <p className="text-xs sm:text-sm font-semibold leading-normal tracking-[0.015em]">
               {tab.label}
             </p>
