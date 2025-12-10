@@ -20,6 +20,11 @@ from app.api.courses.schemas import (
     CourseInvitationInfoResponse,
     CourseSummaryResponse,
     CourseMemberCounts,
+    CourseMemberResponse,
+    CourseMembersResponse,
+    MemberRoleUpdateRequest,
+    MemberStatusUpdateRequest,
+    MemberUpdateResponse,
 )
 from app.api.courses.deps import require_course_role, get_course_membership
 from app.services import course_service
@@ -520,4 +525,260 @@ async def join_course_by_link(
         ),
         message="Te has unido exitosamente al curso",
     )
+
+
+@router.get("/{course_id}/members", response_model=CourseMembersResponse)
+async def get_course_members(
+    course_id: str,
+    membership: Annotated[CourseMembership, Depends(get_course_membership)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> CourseMembersResponse:
+    """Obtiene la lista de miembros de un curso.
+    
+    Args:
+        course_id: ID del curso.
+        membership: Membresía del usuario en el curso (validada por dependencia).
+        current_user: Usuario autenticado.
+    
+    Returns:
+        Lista de miembros del curso con información filtrada según permisos.
+    
+    Raises:
+        HTTPException: Si el curso no existe o el usuario no tiene acceso.
+    """
+    # La dependencia get_course_membership ya valida que el usuario tenga membresía activa
+    
+    # Obtener todos los miembros con sus datos de usuario
+    members_data = course_membership_service.get_course_members_with_user_data(course_id)
+    
+    # Determinar si el requester puede ver emails completos
+    can_see_full_emails = membership.role in {"admin", "moderator"}
+    
+    # Construir lista de miembros
+    members = []
+    for member_membership, user in members_data:
+        if not user:
+            # Si el usuario no existe, saltarlo
+            continue
+        
+        # Aplicar filtro de privacidad al email
+        email = user.email
+        if not can_see_full_emails:
+            email = course_membership_service.mask_email_for_privacy(email)
+        
+        # Usar created_at de la membresía como joined_at
+        joined_at = member_membership.created_at
+        
+        members.append(
+            CourseMemberResponse(
+                user_id=user.id,
+                name=user.name,
+                email=email,
+                role=member_membership.role,
+                status=member_membership.status,
+                joined_at=joined_at,
+            )
+        )
+    
+    return CourseMembersResponse(members=members)
+
+
+@router.put("/{course_id}/members/{user_id}/role", response_model=MemberUpdateResponse)
+async def update_member_role(
+    course_id: str,
+    user_id: str,
+    data: MemberRoleUpdateRequest,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> MemberUpdateResponse:
+    """Actualiza el rol de un miembro del curso.
+    
+    Args:
+        course_id: ID del curso.
+        user_id: ID del usuario cuyo rol se actualizará.
+        data: Datos con el nuevo rol.
+        current_user: Usuario autenticado.
+    
+    Returns:
+        Respuesta con la membresía actualizada.
+    
+    Raises:
+        HTTPException: Si no tiene permisos, el miembro no existe o se intenta modificar a sí mismo.
+    """
+    # Verificar permisos
+    membership = require_course_role({"admin", "moderator"}, course_id, current_user)
+    
+    # No permitir que un usuario se modifique a sí mismo
+    if current_user.id == user_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No puedes modificar tu propio rol",
+        )
+    
+    # Verificar que el miembro existe
+    target_membership = course_membership_service.get_user_role(user_id, course_id)
+    if not target_membership:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="El miembro no existe en este curso",
+        )
+    
+    # Validar que no se ascienda a un rol superior al del usuario actual
+    role_hierarchy = {"user": 0, "moderator": 1, "admin": 2}
+    current_role_level = role_hierarchy.get(membership.role, -1)
+    new_role_level = role_hierarchy.get(data.role, -1)
+    
+    if new_role_level > current_role_level:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="No puedes asignar un rol superior al tuyo",
+        )
+    
+    # Actualizar el rol
+    updated_membership = course_membership_service.update_membership_role(
+        user_id, course_id, data.role
+    )
+    
+    if not updated_membership:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error al actualizar el rol del miembro",
+        )
+    
+    # Asegurar que los campos datetime no sean None
+    now = datetime.now(timezone.utc)
+    membership_created_at = updated_membership.created_at or now
+    membership_updated_at = updated_membership.updated_at or now
+    
+    return MemberUpdateResponse(
+        message="Rol actualizado exitosamente",
+        membership=CourseMembershipResponse(
+            id=updated_membership.id,
+            user_id=updated_membership.user_id,
+            course_id=updated_membership.course_id,
+            role=updated_membership.role,
+            status=updated_membership.status,
+            created_at=membership_created_at,
+            updated_at=membership_updated_at,
+        ),
+    )
+
+
+@router.put("/{course_id}/members/{user_id}/status", response_model=MemberUpdateResponse)
+async def update_member_status(
+    course_id: str,
+    user_id: str,
+    data: MemberStatusUpdateRequest,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> MemberUpdateResponse:
+    """Actualiza el status de un miembro del curso (vetar/reactivar).
+    
+    Args:
+        course_id: ID del curso.
+        user_id: ID del usuario cuyo status se actualizará.
+        data: Datos con el nuevo status.
+        current_user: Usuario autenticado.
+    
+    Returns:
+        Respuesta con la membresía actualizada.
+    
+    Raises:
+        HTTPException: Si no tiene permisos, el miembro no existe o se intenta modificar a sí mismo.
+    """
+    # Verificar permisos (la función lanza excepción si no tiene permisos)
+    require_course_role({"admin", "moderator"}, course_id, current_user)
+    
+    # No permitir que un usuario se modifique a sí mismo
+    if current_user.id == user_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No puedes modificar tu propio status",
+        )
+    
+    # Verificar que el miembro existe
+    target_membership = course_membership_service.get_user_role(user_id, course_id)
+    if not target_membership:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="El miembro no existe en este curso",
+        )
+    
+    # Actualizar el status
+    updated_membership = course_membership_service.update_membership_status(
+        user_id, course_id, data.status
+    )
+    
+    if not updated_membership:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error al actualizar el status del miembro",
+        )
+    
+    # Asegurar que los campos datetime no sean None
+    now = datetime.now(timezone.utc)
+    membership_created_at = updated_membership.created_at or now
+    membership_updated_at = updated_membership.updated_at or now
+    
+    action = "vetado" if data.status == "inactive" else "reactivado"
+    
+    return MemberUpdateResponse(
+        message=f"Miembro {action} exitosamente",
+        membership=CourseMembershipResponse(
+            id=updated_membership.id,
+            user_id=updated_membership.user_id,
+            course_id=updated_membership.course_id,
+            role=updated_membership.role,
+            status=updated_membership.status,
+            created_at=membership_created_at,
+            updated_at=membership_updated_at,
+        ),
+    )
+
+
+@router.delete("/{course_id}/members/{user_id}", status_code=status.HTTP_200_OK)
+async def delete_member(
+    course_id: str,
+    user_id: str,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> dict[str, str]:
+    """Elimina la membresía de un miembro del curso (expulsar).
+    
+    Args:
+        course_id: ID del curso.
+        user_id: ID del usuario a expulsar.
+        current_user: Usuario autenticado.
+    
+    Returns:
+        Mensaje de confirmación.
+    
+    Raises:
+        HTTPException: Si no tiene permisos, el miembro no existe o se intenta expulsar a sí mismo.
+    """
+    # Verificar permisos (la función lanza excepción si no tiene permisos)
+    require_course_role({"admin", "moderator"}, course_id, current_user)
+    
+    # No permitir que un usuario se expulse a sí mismo
+    if current_user.id == user_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No puedes expulsarte a ti mismo",
+        )
+    
+    # Verificar que el miembro existe
+    target_membership = course_membership_service.get_user_role(user_id, course_id)
+    if not target_membership:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="El miembro no existe en este curso",
+        )
+    
+    # Eliminar la membresía
+    deleted = course_membership_service.delete_membership(user_id, course_id)
+    
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error al expulsar al miembro",
+        )
+    
+    return {"message": "Miembro expulsado exitosamente"}
 

@@ -60,7 +60,7 @@ const roleLabels: Record<SubjectRole, string> = {
 const membershipRoleLabels: Record<string, string> = {
   user: homeLabels.membershipRoles.user,
   moderator: homeLabels.membershipRoles.moderator,
-  admin: homeLabels.membershipRoles.admin,
+  admin: "Admin.",
 };
 
 const eventIcons: Record<string, { icon: typeof Calendar; label: string }> = {

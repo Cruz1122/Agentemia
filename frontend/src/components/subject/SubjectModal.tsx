@@ -403,89 +403,92 @@ export function SubjectModal({
             {labels.form.basicInfo.title}
           </h3>
 
-          {/* Nombre */}
-          <div>
-            <label className="block text-sm font-medium text-slate-900 dark:text-white mb-2">
-              {labels.form.basicInfo.name.label}
-              {labels.form.basicInfo.name.required && (
-                <span className="text-red-500 ml-1">*</span>
-              )}
-              <span className="text-xs text-slate-500 dark:text-text-secondary ml-2 font-normal">
-                (máx. 50 caracteres)
-              </span>
-            </label>
-            <input
-              type="text"
-              value={formData.name}
-              onChange={(e) => {
-                const value = e.target.value;
-                if (value.length <= 50) {
-                  setFormData((prev) => ({ ...prev, name: value }));
-                }
-              }}
-              maxLength={50}
-              placeholder={labels.form.basicInfo.name.placeholder}
-              className={`
-                w-full rounded-lg border
-                border-slate-200 dark:border-border-dark
-                bg-slate-50 dark:bg-surface-dark
-                px-4 py-3
-                text-slate-900 dark:text-white
-                placeholder:text-slate-400 dark:placeholder:text-text-secondary
-                focus:border-primary focus:ring-1 focus:ring-primary
-                dark:focus:border-white dark:focus:ring-white
-                transition-colors
-                ${errors.name ? "border-red-500 dark:border-red-500" : ""}
-              `}
-            />
-            <div className="flex justify-between items-center mt-1">
-              {errors.name && (
-                <span className="text-xs text-red-500 dark:text-red-400">
-                  {errors.name}
+          {/* Nombre y Código en la misma línea */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Nombre */}
+            <div>
+              <label className="block text-sm font-medium text-slate-900 dark:text-white mb-2">
+                {labels.form.basicInfo.name.label}
+                {labels.form.basicInfo.name.required && (
+                  <span className="text-red-500 ml-1">*</span>
+                )}
+                <span className="text-xs text-slate-500 dark:text-text-secondary ml-2 font-normal">
+                  (máx. 50 caracteres)
+                </span>
+              </label>
+              <input
+                type="text"
+                value={formData.name}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (value.length <= 50) {
+                    setFormData((prev) => ({ ...prev, name: value }));
+                  }
+                }}
+                maxLength={50}
+                placeholder={labels.form.basicInfo.name.placeholder}
+                className={`
+                  w-full rounded-lg border
+                  border-slate-200 dark:border-border-dark
+                  bg-slate-50 dark:bg-surface-dark
+                  px-4 py-3
+                  text-slate-900 dark:text-white
+                  placeholder:text-slate-400 dark:placeholder:text-text-secondary
+                  focus:border-primary focus:ring-1 focus:ring-primary
+                  dark:focus:border-white dark:focus:ring-white
+                  transition-colors
+                  ${errors.name ? "border-red-500 dark:border-red-500" : ""}
+                `}
+              />
+              <div className="flex justify-between items-center mt-1">
+                {errors.name && (
+                  <span className="text-xs text-red-500 dark:text-red-400">
+                    {errors.name}
+                  </span>
+                )}
+                <span className="text-xs text-slate-500 dark:text-text-secondary ml-auto">
+                  {formData.name.length}/50
+                </span>
+              </div>
+            </div>
+
+            {/* Código */}
+            <div>
+              <label className="block text-sm font-medium text-slate-900 dark:text-white mb-2">
+                {labels.form.basicInfo.code.label}
+                <span className="text-xs text-slate-500 dark:text-text-secondary ml-2 font-normal">
+                  (formato: XXX-XXX)
+                </span>
+              </label>
+              <input
+                type="text"
+                value={formData.code}
+                onChange={(e) => {
+                  const formatted = formatCode(e.target.value);
+                  setFormData((prev) => ({ ...prev, code: formatted }));
+                }}
+                placeholder="ABC-123"
+                maxLength={7}
+                className={`
+                  w-full rounded-lg border
+                  border-slate-200 dark:border-border-dark
+                  bg-slate-50 dark:bg-surface-dark
+                  px-4 py-3
+                  text-slate-900 dark:text-white
+                  placeholder:text-slate-400 dark:placeholder:text-text-secondary
+                  focus:border-primary focus:ring-1 focus:ring-primary
+                  dark:focus:border-white dark:focus:ring-white
+                  transition-colors
+                  uppercase
+                  ${errors.code ? "border-red-500 dark:border-red-500" : ""}
+                `}
+              />
+              {errors.code && (
+                <span className="text-xs text-red-500 dark:text-red-400 mt-1 block">
+                  {errors.code}
                 </span>
               )}
-              <span className="text-xs text-slate-500 dark:text-text-secondary ml-auto">
-                {formData.name.length}/50
-              </span>
             </div>
-          </div>
-
-          {/* Código */}
-          <div>
-            <label className="block text-sm font-medium text-slate-900 dark:text-white mb-2">
-              {labels.form.basicInfo.code.label}
-              <span className="text-xs text-slate-500 dark:text-text-secondary ml-2 font-normal">
-                (formato: XXX-XXX)
-              </span>
-            </label>
-            <input
-              type="text"
-              value={formData.code}
-              onChange={(e) => {
-                const formatted = formatCode(e.target.value);
-                setFormData((prev) => ({ ...prev, code: formatted }));
-              }}
-              placeholder="ABC-123"
-              maxLength={7}
-              className={`
-                w-full rounded-lg border
-                border-slate-200 dark:border-border-dark
-                bg-slate-50 dark:bg-surface-dark
-                px-4 py-3
-                text-slate-900 dark:text-white
-                placeholder:text-slate-400 dark:placeholder:text-text-secondary
-                focus:border-primary focus:ring-1 focus:ring-primary
-                dark:focus:border-white dark:focus:ring-white
-                transition-colors
-                uppercase
-                ${errors.code ? "border-red-500 dark:border-red-500" : ""}
-              `}
-            />
-            {errors.code && (
-              <span className="text-xs text-red-500 dark:text-red-400 mt-1 block">
-                {errors.code}
-              </span>
-            )}
           </div>
 
           {/* Periodo */}

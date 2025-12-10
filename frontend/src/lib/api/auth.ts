@@ -98,3 +98,25 @@ export async function logout(): Promise<void> {
     credentials: "include",
   });
 }
+
+/**
+ * Obtiene la información del usuario autenticado.
+ */
+export async function getMe(): Promise<UserResponse> {
+  const response = await fetch(`${API_BASE_URL}/auth/me`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    const { fieldErrors, generalError } = await parseServerErrors(response);
+    const errorMessage = generalError || "Error al obtener la información del usuario";
+    const error = new ApiError(errorMessage, fieldErrors, response.status);
+    throw error;
+  }
+
+  return response.json();
+}

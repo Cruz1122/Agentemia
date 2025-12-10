@@ -6,7 +6,8 @@ Version: 0.1.0
 from datetime import datetime, timezone
 from typing import Literal
 from app.models.course_membership import CourseMembership
-from app.repositories import course_membership_repository, course_repository
+from app.models.user import User
+from app.repositories import course_membership_repository, course_repository, user_repository
 
 
 def create_membership(
@@ -200,4 +201,53 @@ def join_course_by_code(user_id: str, code: str) -> CourseMembership:
     )
     
     return course_membership_repository.create(membership)
+
+
+def mask_email_for_privacy(email: str) -> str:
+    """Enmascara un email para privacidad.
+    
+    Args:
+        email: Email a enmascarar.
+    
+    Returns:
+        Email enmascarado (ej: j***@example.com).
+    """
+    if not email or "@" not in email:
+        return email
+    
+    parts = email.split("@")
+    if len(parts) != 2:
+        return email
+    
+    local_part = parts[0]
+    domain = parts[1]
+    
+    # Si el local_part tiene 1 carácter, mostrar solo el primero
+    if len(local_part) <= 1:
+        masked_local = local_part[0] if local_part else "*"
+    else:
+        # Mostrar primer carácter y enmascarar el resto
+        masked_local = f"{local_part[0]}{'*' * (len(local_part) - 1)}"
+    
+    return f"{masked_local}@{domain}"
+
+
+def get_course_members_with_user_data(course_id: str) -> list[tuple[CourseMembership, User | None]]:
+    """Obtiene todos los miembros de un curso con sus datos de usuario.
+    
+    Args:
+        course_id: ID del curso.
+    
+    Returns:
+        Lista de tuplas (CourseMembership, User | None) para cada miembro.
+        Si el usuario no existe, User será None.
+    """
+    memberships = get_course_members(course_id)
+    result = []
+    
+    for membership in memberships:
+        user = user_repository.get_by_id(membership.user_id)
+        result.append((membership, user))
+    
+    return result
 

@@ -286,3 +286,123 @@ export async function getInvitationInfo(
   return response.json();
 }
 
+export interface CourseMemberResponse {
+  user_id: string;
+  name: string;
+  email: string;  // Puede estar enmascarado según permisos
+  role: "user" | "moderator" | "admin";
+  status: "active" | "inactive";
+  joined_at: string | null;
+}
+
+export interface CourseMembersResponse {
+  members: CourseMemberResponse[];
+}
+
+/**
+ * Obtiene la lista de miembros de un curso.
+ */
+export async function getCourseMembers(courseId: string): Promise<CourseMemberResponse[]> {
+  const response = await fetch(`${API_BASE_URL}/courses/${courseId}/members`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    const { fieldErrors, generalError } = await parseServerErrors(response);
+    const errorMessage = generalError || "Error al obtener los miembros del curso";
+    const error = new ApiError(errorMessage, fieldErrors, response.status);
+    throw error;
+  }
+
+  const data: CourseMembersResponse = await response.json();
+  return data.members;
+}
+
+export interface MemberUpdateResponse {
+  message: string;
+  membership: CourseMembershipResponse;
+}
+
+/**
+ * Actualiza el rol de un miembro del curso.
+ */
+export async function updateMemberRole(
+  courseId: string,
+  userId: string,
+  role: "user" | "moderator" | "admin"
+): Promise<MemberUpdateResponse> {
+  const response = await fetch(`${API_BASE_URL}/courses/${courseId}/members/${userId}/role`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify({ role }),
+  });
+
+  if (!response.ok) {
+    const { fieldErrors, generalError } = await parseServerErrors(response);
+    const errorMessage = generalError || "Error al actualizar el rol del miembro";
+    const error = new ApiError(errorMessage, fieldErrors, response.status);
+    throw error;
+  }
+
+  return response.json();
+}
+
+/**
+ * Actualiza el status de un miembro del curso (vetar/reactivar).
+ */
+export async function updateMemberStatus(
+  courseId: string,
+  userId: string,
+  status: "active" | "inactive"
+): Promise<MemberUpdateResponse> {
+  const response = await fetch(`${API_BASE_URL}/courses/${courseId}/members/${userId}/status`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify({ status }),
+  });
+
+  if (!response.ok) {
+    const { fieldErrors, generalError } = await parseServerErrors(response);
+    const errorMessage = generalError || "Error al actualizar el status del miembro";
+    const error = new ApiError(errorMessage, fieldErrors, response.status);
+    throw error;
+  }
+
+  return response.json();
+}
+
+/**
+ * Elimina la membresía de un miembro del curso (expulsar).
+ */
+export async function deleteMember(
+  courseId: string,
+  userId: string
+): Promise<{ message: string }> {
+  const response = await fetch(`${API_BASE_URL}/courses/${courseId}/members/${userId}`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    const { fieldErrors, generalError } = await parseServerErrors(response);
+    const errorMessage = generalError || "Error al expulsar al miembro";
+    const error = new ApiError(errorMessage, fieldErrors, response.status);
+    throw error;
+  }
+
+  return response.json();
+}
+

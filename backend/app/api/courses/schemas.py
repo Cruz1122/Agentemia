@@ -199,3 +199,39 @@ class CourseSummaryResponse(BaseModel):
     visibility: Literal["public", "private"]
     user_role: Literal["user", "moderator", "admin"]
     member_counts: CourseMemberCounts | None = None
+
+
+class CourseMemberResponse(BaseModel):
+    """Respuesta con datos de un miembro del curso."""
+
+    user_id: str
+    name: str
+    email: str  # Puede estar enmascarado según permisos
+    role: Literal["user", "moderator", "admin"]
+    status: Literal["active", "inactive"]
+    joined_at: datetime | None = None  # created_at de la membresía
+
+
+class CourseMembersResponse(BaseModel):
+    """Respuesta con lista de miembros de un curso."""
+
+    members: list[CourseMemberResponse]
+
+
+class MemberRoleUpdateRequest(BaseModel):
+    """Request para actualizar el rol de un miembro."""
+
+    role: Literal["user", "moderator", "admin"]
+
+
+class MemberStatusUpdateRequest(BaseModel):
+    """Request para actualizar el status de un miembro."""
+
+    status: Literal["active", "inactive"]
+
+
+class MemberUpdateResponse(BaseModel):
+    """Respuesta al actualizar un miembro."""
+
+    message: str
+    membership: CourseMembershipResponse
