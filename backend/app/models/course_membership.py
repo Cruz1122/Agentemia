@@ -3,17 +3,16 @@
 Author: @Cruz1122
 Version: 0.1.0
 """
-from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Literal
 from bson import ObjectId
+from pydantic import BaseModel
 
 
-@dataclass
-class CourseMembership:
+class CourseMembership(BaseModel):
     """Modelo de dominio para membresía de un usuario en un curso."""
 
-    id: str
+    id: str | None = None
     user_id: str
     course_id: str
     role: Literal["user", "moderator", "admin"]
@@ -24,29 +23,16 @@ class CourseMembership:
     @classmethod
     def from_dict(cls, data: dict) -> "CourseMembership":
         """Crea un CourseMembership desde un diccionario de MongoDB."""
-        return cls(
-            id=str(data["_id"]),
-            user_id=data["user_id"],
-            course_id=data["course_id"],
-            role=data["role"],
-            status=data.get("status", "active"),
-            created_at=data.get("created_at"),
-            updated_at=data.get("updated_at"),
-        )
+        # Convertir _id a id para Pydantic
+        mongo_data = data.copy()
+        if "_id" in mongo_data:
+            mongo_data["id"] = str(mongo_data.pop("_id"))
+        return cls.model_validate(mongo_data)
 
     def to_dict(self, include_id: bool = True) -> dict:
         """Convierte el CourseMembership a un diccionario para MongoDB."""
-        data = {
-            "user_id": self.user_id,
-            "course_id": self.course_id,
-            "role": self.role,
-            "status": self.status,
-        }
-        if self.created_at:
-            data["created_at"] = self.created_at
-        if self.updated_at:
-            data["updated_at"] = self.updated_at
-        if include_id:
+        data = self.model_dump(exclude={"id"}, exclude_none=True)
+        if include_id and self.id:
             data["_id"] = ObjectId(self.id)
         return data
 

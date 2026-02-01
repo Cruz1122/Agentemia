@@ -3,22 +3,21 @@
 Author: @Cruz1122
 Version: 0.1.0
 """
-from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Literal
 from bson import ObjectId
+from pydantic import BaseModel, Field
 
 
-@dataclass
-class Course:
+class Course(BaseModel):
     """Modelo de dominio para un curso."""
 
-    id: str
+    id: str | None = None
     code: str
     name: str
-    description: str
+    description: str = ""
     period: str
-    visibility: Literal["public", "private"]
+    visibility: Literal["public", "private"] = "private"
     created_by: str
     objectives: str | None = None
     invitation_code: str | None = None
@@ -38,22 +37,11 @@ class Course:
         Returns:
             Instancia de Course.
         """
-        return cls(
-            id=str(data["_id"]),
-            code=data["code"],
-            name=data["name"],
-            description=data.get("description", ""),
-            period=data["period"],
-            visibility=data.get("visibility", "private"),
-            created_by=data["created_by"],
-            objectives=data.get("objectives"),
-            invitation_code=data.get("invitation_code"),
-            invitation_token=data.get("invitation_token"),
-            color=data.get("color"),
-            icon=data.get("icon"),
-            created_at=data.get("created_at"),
-            updated_at=data.get("updated_at"),
-        )
+        # Convertir _id a id para Pydantic
+        mongo_data = data.copy()
+        if "_id" in mongo_data:
+            mongo_data["id"] = str(mongo_data.pop("_id"))
+        return cls.model_validate(mongo_data)
 
     def to_dict(self, include_id: bool = True) -> dict:
         """Convierte el Course a un diccionario para MongoDB.
@@ -64,28 +52,7 @@ class Course:
         Returns:
             Diccionario con los datos del curso.
         """
-        data = {
-            "code": self.code,
-            "name": self.name,
-            "description": self.description,
-            "period": self.period,
-            "visibility": self.visibility,
-            "created_by": self.created_by,
-        }
-        if self.objectives is not None:
-            data["objectives"] = self.objectives
-        if self.invitation_code is not None:
-            data["invitation_code"] = self.invitation_code
-        if self.invitation_token is not None:
-            data["invitation_token"] = self.invitation_token
-        if self.color is not None:
-            data["color"] = self.color
-        if self.icon is not None:
-            data["icon"] = self.icon
-        if self.created_at:
-            data["created_at"] = self.created_at
-        if self.updated_at:
-            data["updated_at"] = self.updated_at
+        data = self.model_dump(exclude={"id"}, exclude_none=True)
         if include_id and self.id:
             data["_id"] = ObjectId(self.id)
         return data
@@ -124,7 +91,7 @@ class Course:
         """
         now = datetime.now(timezone.utc)
         return cls(
-            id="",  # Se asignará al crear en el repositorio
+            id=None,  # Se asignará al crear en el repositorio
             code=code,
             name=name,
             description=description,

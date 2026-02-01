@@ -7,6 +7,12 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed - 2025-12-10
+- Migrados todos los modelos de dominio de `@dataclass` a `BaseModel` de Pydantic para mejorar la validación de datos y mantener consistencia en el proyecto.
+- Actualizados modelos: `User`, `Course`, `CourseMembership`, `Material`, `TopicDoc`, `UnitDoc`, y `PIAAParsedPayload` para usar Pydantic.
+- Mantenida compatibilidad con repositorios existentes mediante métodos `from_dict()` y `to_dict()` que ahora usan `model_validate()` y `model_dump()` internamente.
+- Implementada conversión automática de `_id` (ObjectId) a `id` (str) en los modelos para integración con MongoDB.
+
 ### Added - 2025-12-10
 - Añadido un endpoint para actualizar cursos existentes, permitiendo a administradores y moderadores modificar detalles del curso.
 - Integrada la funcionalidad de edición de cursos en el frontend para que los usuarios puedan modificar la información del curso de manera sencilla.

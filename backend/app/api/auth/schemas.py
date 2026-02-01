@@ -34,6 +34,25 @@ class UserLoginRequest(BaseModel):
     password: str
 
 
+class UserPreferencesUpdateRequest(BaseModel):
+    """Esquema para actualizar preferencias de usuario."""
+
+    theme: Optional[Literal["dark", "light"]] = None
+    accent_color: Optional[str] = None
+
+    @field_validator("accent_color")
+    @classmethod
+    def validate_accent_color(cls, v: Optional[str]) -> Optional[str]:
+        """Valida que el color sea un código hexadecimal válido."""
+        if v is None:
+            return v
+        import re
+        hex_pattern = re.compile(r"^#[0-9A-Fa-f]{6}$")
+        if not hex_pattern.match(v):
+            raise ValueError("El color debe ser un código hexadecimal válido (#RRGGBB)")
+        return v
+
+
 class UserResponse(BaseModel):
     """Esquema de respuesta con datos del usuario."""
 
@@ -43,6 +62,8 @@ class UserResponse(BaseModel):
     profile_type: Literal["student", "teacher"]
     global_role: Literal["user", "admin", "superadmin"]
     is_active: bool
+    theme: Optional[Literal["dark", "light"]] = None
+    accent_color: Optional[str] = None
     created_at: datetime
     updated_at: datetime
 
