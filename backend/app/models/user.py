@@ -4,7 +4,7 @@ Author: @Cruz1122
 Version: 0.1.0
 """
 from datetime import datetime, timezone
-from typing import Literal, Optional
+from typing import Literal
 from bson import ObjectId
 from pydantic import BaseModel
 
@@ -19,8 +19,6 @@ class User(BaseModel):
     profile_type: Literal["student", "teacher"]
     global_role: Literal["user", "admin", "superadmin"]
     is_active: bool
-    theme: Optional[Literal["dark", "light"]] = None
-    accent_color: Optional[str] = None
     created_at: datetime
     updated_at: datetime
 
@@ -62,8 +60,6 @@ class User(BaseModel):
         name: str,
         profile_type: Literal["student", "teacher"] = "student",
         global_role: Literal["user", "admin", "superadmin"] = "user",
-        theme: Optional[Literal["dark", "light"]] = "dark",
-        accent_color: Optional[str] = "#7c3bed",
     ) -> "User":
         """Crea una nueva instancia de User con valores por defecto.
 
@@ -73,8 +69,6 @@ class User(BaseModel):
             name: Nombre del usuario.
             profile_type: Tipo de perfil (student o teacher).
             global_role: Rol global del usuario.
-            theme: Tema preferido (dark o light).
-            accent_color: Color secundario en formato HEX.
 
         Returns:
             Nueva instancia de User.
@@ -88,8 +82,6 @@ class User(BaseModel):
             profile_type=profile_type,
             global_role=global_role,
             is_active=True,
-            theme=theme,
-            accent_color=accent_color,
             created_at=now,
             updated_at=now,
         )
